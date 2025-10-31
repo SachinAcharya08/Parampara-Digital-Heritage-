@@ -1,38 +1,79 @@
-// src/App.jsx
+import React, { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
-// 🏠 Import the pages we created
+// Page imports
 import Home from './pages/Home.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
-import './styles/index.css';
 
-// A simple 404 Not Found component
+// Component imports
+
+import Footer from './components/Footer.jsx';
+import Chatbot from './components/Chatbot.jsx';
+import BlogPostCard from './components/BlogPostCard.jsx';
+import CreateArea from './components/CreateArea.jsx';
+
+// Data
+import { mockPosts } from './constants.js';
+
+// 404 Component
 const NotFound = () => (
   <div className="flex items-center justify-center h-screen bg-neutral-soft">
     <h1 className="text-4xl text-feature-red font-serif">404 | Page Not Found</h1>
   </div>
 );
 
+const BlogFeed = () => {
+  const [posts, setPosts] = useState(mockPosts);
+
+  const handleAddPost = (postData) => {
+    const newPost = {
+      id: Date.now(),
+      author: 'Sachin',
+      authorAvatar: 'https://picsum.photos/id/1/100/100',
+      date: 'Just now',
+      category: 'Community',
+      title: 'A New Contribution!',
+      caption: postData.caption,
+      imageUrl: postData.imageUrl || `https://picsum.photos/seed/${Date.now()}/800/600`,
+      likes: 0,
+      comments: 0,
+    };
+
+    setPosts(prevPosts => [newPost, ...prevPosts]);
+  };
+
+  return (
+    <main className="max-w-2xl mx-auto py-8 px-4">
+      <CreateArea onAddPost={handleAddPost} />
+      <div className="space-y-8">
+        {posts.map((post) => (
+          <BlogPostCard key={post.id} post={post} />
+        ))}
+      </div>
+    </main>
+  );
+};
 
 const App = () => {
   return (
-    // The routing logic is correct and remains the same
     <BrowserRouter>
-      <Routes>
-        
-        {/* Home Page is the default route */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        
-        {/* Other planned routes */}
-        <Route path="/profile" element={<ProfilePage />} />
-        
-        <Route path="*" element={<NotFound />} />
-        
-      </Routes>
+      <div className="min-h-screen bg-brand-background text-brand-primary">
+       
+
+        <Routes>
+          <Route path="/blog" element={<BlogFeed />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+
+        <Footer />
+        <Chatbot />
+      </div>
     </BrowserRouter>
   );
 };
