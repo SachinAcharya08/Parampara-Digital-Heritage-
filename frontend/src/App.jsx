@@ -2,9 +2,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 // 🏠 Import the pages we created
+import AllProvince from './pages/AllProvince.jsx';
+import HeritageDetails from './pages/HeritageDetails.jsx';
 import Home from './pages/Home.jsx';
-import ProfilePage from './pages/ProfilePage.jsx';
 import Login from './pages/Login.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
 import './styles/index.css';
 
@@ -29,6 +31,8 @@ const App = () => {
         
         {/* Other planned routes */}
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/all-province" element={<AllProvince />} />
+        <Route path="/heritage/:id" element={<HeritageDetails />} />
         
         <Route path="*" element={<NotFound />} />
         
