@@ -1,6 +1,7 @@
-// src/components/Chatbot.jsx
+
 import React, { useState, useRef, useEffect } from 'react';
 import { ChatBubbleIcon, CloseIcon, SendIcon, SparklesIcon, SpinnerIcon } from './icons.jsx';
+import { generateContent } from './Gemini.js'; 
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,9 +10,10 @@ const Chatbot = () => {
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
 
+
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      setMessages([{ role: 'model', text: "Namaste! I'm Parampara AI. (Currently in frontend-only mode)" }]);
+      setMessages([{ role: 'model', text: "Namaste! I'm Parampara AI. Ask me anything about Nepali heritage or culture!" }]);
     }
   }, [isOpen, messages.length]);
 
@@ -21,7 +23,8 @@ const Chatbot = () => {
     }
   }, [messages]);
 
-  const handleSendMessage = (e) => {
+
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
@@ -30,16 +33,25 @@ const Chatbot = () => {
     setInput('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      const modelMessage = { role: 'model', text: 'This is a mock response. The chatbot will be fully functional soon!' };
+    try {
+
+      const responseText = await generateContent(input);
+      const modelMessage = { role: 'model', text: responseText || "Sorry, I couldn't generate a response." };
       setMessages((prev) => [...prev, modelMessage]);
+    } catch (error) {
+      console.error('Gemini API Error:', error);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'model', text: 'Error connecting to the Gemini AI. Please try again.' },
+      ]);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
     <>
-      {/* Chatbot Toggle Button */}
+      
       <div className="fixed bottom-0 right-0 m-6 z-40">
         <button
           onClick={() => setIsOpen(true)}
@@ -49,7 +61,7 @@ const Chatbot = () => {
         </button>
       </div>
 
-      {/* Chatbot Window */}
+     
       <div
         className={`fixed bottom-0 right-0 sm:m-6 h-full w-full sm:h-auto sm:max-h-[700px] sm:w-[400px] bg-white shadow-2xl rounded-lg flex flex-col transition-transform duration-300 ease-in-out z-50 ${
           isOpen ? 'translate-x-0' : 'translate-x-full sm:translate-x-[450px]'
@@ -67,6 +79,7 @@ const Chatbot = () => {
           </button>
         </header>
 
+       
         <div className="flex-1 p-4 overflow-y-auto bg-brand-background">
           <div className="space-y-4">
             {messages.map((msg, index) => (
@@ -76,14 +89,14 @@ const Chatbot = () => {
                     msg.role === 'user' ? 'bg-brand-gold text-white' : 'bg-stone-200 text-gray-800'
                   }`}
                 >
-                  <p className="text-sm">{msg.text}</p>
+                  <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
                 </div>
               </div>
             ))}
             {isLoading && (
               <div className="flex justify-start">
                 <div className="max-w-[80%] rounded-xl px-4 py-2 bg-stone-200 text-gray-800">
-                  <SpinnerIcon className="w-5 h-5 text-gray-500" />
+                  <SpinnerIcon className="w-5 h-5 text-gray-500 animate-spin" />
                 </div>
               </div>
             )}
@@ -91,6 +104,7 @@ const Chatbot = () => {
           <div ref={messagesEndRef} />
         </div>
 
+      
         <footer className="p-3 border-t bg-white rounded-b-lg">
           <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <input

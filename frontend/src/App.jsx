@@ -8,7 +8,7 @@ import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 
 // Component imports
-import Header from './components/Header.jsx';
+
 import Footer from './components/Footer.jsx';
 import Chatbot from './components/Chatbot.jsx';
 import BlogPostCard from './components/BlogPostCard.jsx';
@@ -60,11 +60,11 @@ const App = () => {
   return (
     <BrowserRouter>
       <div className="min-h-screen bg-brand-background text-brand-primary">
-        <Header />
+       
 
         <Routes>
-          <Route path="/" element={<BlogFeed />} />
-          <Route path="/home" element={<Home />} />
+          <Route path="/blog" element={<BlogFeed />} />
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<ProfilePage />} />
