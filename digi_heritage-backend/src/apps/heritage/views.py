@@ -26,6 +26,8 @@ class ProvinceListView(generics.ListAPIView):
         'monuments__images'
     ).all()
     serializer_class = ProvinceSerializer
+    
+
 
 
 class ProvinceDetailView(generics.RetrieveAPIView):
