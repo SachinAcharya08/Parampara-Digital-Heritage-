@@ -47,29 +47,28 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
     last_name = models.CharField(max_length=255)
     username = models.CharField(max_length=255, unique=True)
     image = models.ImageField(
-        null = True, 
-        blank = True, 
-        upload_to = "users/images/",
-        validators = [validate_image]
+        null=True, 
+        blank=True, 
+        upload_to="users/images/",
+        validators=[validate_image]
     )
     role = models.CharField(
-        max_length = 20, 
-        choices = Role.choices,
+        max_length=20, 
+        choices=Role.choices,
         default=Role.ADMIN
     )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     phone_number = models.CharField(max_length=20, null=True, blank=True)
-
     date_joined = models.DateTimeField(default=timezone.now)
 
     objects = UserManager()
 
-    USERNAME_FIELD = 'username'  
-    REQUIRED_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
+    USERNAME_FIELD = 'email'  # login with email
+    REQUIRED_FIELDS = ['username', 'first_name', 'last_name']  # actual fields
 
     def __str__(self):
-        return self.username
+        return self.email
 
 class UserModelMixin(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
