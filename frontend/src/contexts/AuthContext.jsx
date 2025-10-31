@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 // Set API_BASE from environment variable or fallback
 const API_BASE =
   (import.meta && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
   'http://127.0.0.1:8000';
-
+console.log('API_BASE is set to:', API_BASE);
 const apiUrl = (path = '') => {
   // If it's already an absolute URL, return as-is
   if (typeof path === 'string' && /^(https?:)?\/\//i.test(path)) return path;
@@ -50,14 +50,55 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password) => {
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/auth/login/'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
+      const url = apiUrl('/auth/login/');
+      const tryRequest = async (payload) => {
+        const options = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        };
+        console.debug('[Auth] login request to:', url);
+        // Mask password in logs
+        console.debug('[Auth] login payload keys:', Object.keys(payload));
+        try {
+          const res = await fetch(url, options);
+          let data = null;
+          try {
+            data = await res.json();
+          } catch (parseErr) {
+            console.error('[Auth] failed to parse JSON response', parseErr);
+          }
+          console.debug('[Auth] login response status:', res.status);
+          console.debug('[Auth] login response body:', data);
+          return { res, data };
+        } catch (err) {
+          console.error('[Auth] network/login fetch error:', err);
+          throw err;
+        }
+      };
 
-      const data = await res.json();
+      // Try several common payload shapes in order when 400 occurs
+      const payloads = [
+        { username, password },
+        { email: username, password },
+        { identifier: username, password },
+      ];
 
+      let finalRes = null;
+      let finalData = null;
+      for (const p of payloads) {
+        const { res, data } = await tryRequest(p);
+        finalRes = res;
+        finalData = data;
+        if (res.ok) break;
+        // If server returned non-400 (e.g., 401), stop attempting fallbacks
+        if (res.status && res.status !== 400) break;
+      }
+
+      const res = finalRes;
+      const data = finalData;
+
+      if (!res) throw new Error('No response from login endpoint');
       if (!res.ok) throw new Error(data?.detail || data?.message || 'Login failed');
 
       // Try to extract token from several common response shapes
@@ -83,6 +124,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
       return { success: true, data, token: maybeToken };
     } catch (err) {
+      console.error('[Auth] login error:', err);
       setLoading(false);
       return { success: false, message: err.message || 'Login error' };
     }

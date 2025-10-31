@@ -1,18 +1,20 @@
 // src/components/Navbar.jsx
 
 import { Menu, Search, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import logo from '../../assets/logo.png';
+import { useAuth } from '../../contexts/AuthContext';
 
-const navLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Map', href: '/map' },
-  { name: 'Events', href: '/events' },
-  { name: 'Blog', href: '/blog' },
-  { name: 'Marketplace', href: '/marketplace' },
-  { name: 'Profile', href: '/profile' },
-];
+  const navLinks = [
+    { name: 'Home', href: '/' },
+    { name: 'Map', href: '/map' },
+    { name: 'Events', href: '/events' },
+    { name: 'Blog', href: '/blog' },
+    { name: 'Marketplace', href: '/marketplace' },
+  ];
 
 const Navbar = () => {
+  const { user, logout } = useAuth();
   // Simple component to hold the logo/image provided
   const Logo = () => (
     <div className="flex items-center space-x-3">
@@ -58,21 +60,42 @@ const Navbar = () => {
             {/* Desktop Navigation Links */}
             <div className="hidden lg:flex space-x-6">
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.name}
-                  href={link.href}
+                  to={link.href}
                   className="text-primary-base hover:text-accent-terracotta 
                              transition duration-150 ease-in-out text-sm font-medium py-1"
                 >
                   {link.name}
-                </a>
+                </Link>
               ))}
             </div>
 
-            {/* Login/Profile Icon (Rich Temple Gold hover) */}
-            <button className="p-2 ml-4 rounded-full text-primary-base hover:bg-neutral-soft hover:text-accent-gold transition duration-150">
-              <User className="h-6 w-6" />
-            </button>
+            {/* Login/Profile Icon - show profile only when user is logged in */}
+            {user ? (
+              <div className="flex items-center space-x-3">
+                <Link
+                  to="/profile"
+                  className="flex items-center p-2 rounded-full text-primary-base hover:bg-neutral-soft hover:text-accent-gold transition duration-150"
+                >
+                  <User className="h-6 w-6" />
+                  <span className="ml-2 hidden md:inline text-sm font-medium">{user?.username || user?.name || 'Profile'}</span>
+                </Link>
+                <button
+                  onClick={logout}
+                  className="text-sm text-primary-base hover:text-accent-terracotta px-3 py-1 rounded-md border border-primary-base/20"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="text-sm font-medium text-primary-base bg-accent-gold/5 hover:bg-accent-gold/10 px-3 py-2 rounded-full ml-2"
+              >
+                Login
+              </Link>
+            )}
             
             {/* Mobile menu button */}
             <button className="lg:hidden p-2 rounded-lg text-primary-base hover:bg-neutral-soft/50 ml-2">
