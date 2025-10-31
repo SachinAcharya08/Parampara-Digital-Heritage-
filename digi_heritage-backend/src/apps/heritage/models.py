@@ -7,6 +7,7 @@ from src.apps.common.models import BaseModel
 # Province
 # ----------------------------
 class Province(models.Model):
+    id = models.PositiveIntegerField(primary_key=True, unique=True, verbose_name="Province ID")
     name = models.CharField(max_length=100, unique=True, verbose_name="Province Name")
     code = models.CharField(max_length=10, unique=True, verbose_name="Province Code")
 
@@ -53,6 +54,7 @@ class HeritageSite(BaseModel):
     ]
 
     name = models.CharField(max_length=255, verbose_name="Site Name")
+    image= models.ImageField(upload_to='heritage_site_images/', blank=True, null=True)
     province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name='sites', verbose_name="Province")
     category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='sites', verbose_name="Category")
     description = models.TextField(verbose_name="Detailed Description")
