@@ -36,4 +36,5 @@ urlpatterns = [
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'), 
 
     path("auth/", include("src.apps.auth.urls")),
+    path("heritage/", include("src.apps.heritage.urls")),
 ]

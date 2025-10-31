@@ -42,6 +42,7 @@ INSTALLED_APPS = [
 
 
     "src.apps.auth",
+    "src.apps.heritage",
 
     'django.contrib.sites', 
     'allauth',
