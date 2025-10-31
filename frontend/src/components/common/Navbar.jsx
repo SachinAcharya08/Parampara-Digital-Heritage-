@@ -1,6 +1,7 @@
 // src/components/Navbar.jsx
 
-import { Menu, Search, User } from 'lucide-react'; // Assuming lucide-react icons
+import { Menu, Search, User } from 'lucide-react';
+import logo from '../../assets/logo.png';
 
 const navLinks = [
   { name: 'Home', href: '/' },
@@ -14,15 +15,12 @@ const navLinks = [
 const Navbar = () => {
   // Simple component to hold the logo/image provided
   const Logo = () => (
-    <div className="flex items-center space-x-2">
-      {/* Logo using Deep Cultural Red and Rich Temple Gold */}
-      <div className="w-8 h-8 rounded-full border-2 border-accent-gold bg-feature-red flex items-center justify-center">
-        {/* Replace with your image, or keep 'P' as placeholder */}
-        <img src="../assets/logo.png" alt="Logo" className="w-6 h-6 rounded-full" />
-      
-        <span className="text-xl font-bold text-neutral-soft font-serif">P</span>
+    <div className="flex items-center space-x-3">
+      {/* Logo image - Made bigger */}
+      <div className="w-14 h-14 rounded-full overflow-hidden shadow-md">
+        <img src={logo} alt="Parampara Logo" className="w-full h-full object-cover" />
       </div>
-      <span className="text-xl font-serif font-bold text-primary-base hidden md:block">
+      <span className="text-2xl font-serif font-bold text-primary-base hidden md:block">
         Parampara
       </span>
     </div>

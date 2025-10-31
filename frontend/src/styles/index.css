@@ -1,5 +1,13 @@
-/* src/index.css */
+/* src/styles/index.css */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* 1. Tailwind Directives: These lines are processed by PostCSS/Tailwind */
+@import "tailwindcss";
+
+/* 2. Define custom colors using CSS variables (Tailwind v4 style) */
+@theme {
+  --color-primary-base: #4A5A3C;
+  --color-accent-gold: #C99A45;
+  --color-accent-terracotta: #C45E3D;
+  --color-feature-red: #933636;
+  --color-neutral-soft: #F5F0E8;
+}
