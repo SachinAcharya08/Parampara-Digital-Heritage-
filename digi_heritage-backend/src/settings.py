@@ -44,6 +44,8 @@ INSTALLED_APPS = [
 
     "src.apps.auth",
     "src.apps.heritage",
+    'src.apps.common',
+    "src.apps.marketplace",
     "src.apps.blogs",
 
     'django.contrib.sites', 
@@ -189,7 +191,8 @@ USE_TZ = True
 
 
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
-MEDIA_URL = "media/"
+# MEDIA_URL should start and end with a slash so generated urls are absolute under root
+MEDIA_URL = "/media/"
 STATIC_URL = "static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
