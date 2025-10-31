@@ -1,48 +1,158 @@
 from rest_framework import generics
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Province, HeritageCategory, HeritageSite, HeritageSequence
+from rest_framework.filters import OrderingFilter, SearchFilter
+from .models import (
+    Province, HeritageCategory, HeritageSite, Monument,
+    HeritageSequence, HeritageImage
+)
 from .serializers import (
     ProvinceSerializer, CategorySerializer,
-    HeritageSiteSerializer, HeritageSequenceSerializer
+    HeritageSiteSerializer, MonumentSerializer,
+    HeritageSequenceSerializer, HeritageImageSerializer
 )
-from .filters import HeritageSiteFilter, HeritageSequenceFilter
+from .filters import (
+    HeritageSiteFilter, HeritageSequenceFilter, HeritageImageFilter
+)
 
+# -----------------------------
 # Province Views
-class ProvinceListCreateView(generics.ListAPIView):
-    queryset = Province.objects.all()
+# -----------------------------
+class ProvinceListView(generics.ListAPIView):
+    queryset = Province.objects.prefetch_related(
+        'sites__category',
+        'sites__images',
+        'monuments__category',
+        'monuments__images'
+    ).all()
     serializer_class = ProvinceSerializer
 
-class ProvinceRetrieveUpdateView(generics.RetrieveAPIView):
-    queryset = Province.objects.all()
+
+class ProvinceDetailView(generics.RetrieveAPIView):
+    queryset = Province.objects.prefetch_related(
+        'sites__category',
+        'sites__images',
+        'monuments__category',
+        'monuments__images'
+    ).all()
     serializer_class = ProvinceSerializer
 
+
+# -----------------------------
 # Category Views
-class CategoryListCreateView(generics.ListAPIView):
-    queryset = HeritageCategory.objects.all()
+# -----------------------------
+class CategoryListView(generics.ListAPIView):
+    queryset = HeritageCategory.objects.prefetch_related(
+        'sites__province',
+        'sites__images',
+        'monuments__province',
+        'monuments__images'
+    ).all()
     serializer_class = CategorySerializer
 
-class CategoryRetrieveUpdateView(generics.RetrieveAPIView):
-    queryset = HeritageCategory.objects.all()
+
+class CategoryDetailView(generics.RetrieveAPIView):
+    queryset = HeritageCategory.objects.prefetch_related(
+        'sites__province',
+        'sites__images',
+        'monuments__province',
+        'monuments__images'
+    ).all()
     serializer_class = CategorySerializer
 
+
+# -----------------------------
 # HeritageSite Views
-class HeritageSiteListCreateView(generics.ListAPIView):
-    queryset = HeritageSite.objects.all()
+# -----------------------------
+class HeritageSiteListView(generics.ListAPIView):
+    queryset = HeritageSite.objects.select_related(
+        'province', 'category'
+    ).prefetch_related(
+        'images', 'sequences'
+    ).all()
     serializer_class = HeritageSiteSerializer
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = HeritageSiteFilter
+    search_fields = ['name', 'description']
+    ordering_fields = ['name', 'province__name', 'category__name']
 
-class HeritageSiteRetrieveUpdateView(generics.RetrieveAPIView):
-    queryset = HeritageSite.objects.all()
+
+class HeritageSiteDetailView(generics.RetrieveAPIView):
+    queryset = HeritageSite.objects.select_related(
+        'province', 'category'
+    ).prefetch_related(
+        'images', 'sequences'
+    ).all()
     serializer_class = HeritageSiteSerializer
 
 
-class HeritageSequenceListCreateView(generics.ListAPIView):
-    queryset = HeritageSequence.objects.all()
-    serializer_class = HeritageSequenceSerializer
-    filter_backends = [DjangoFilterBackend]
-    filterset_class = HeritageSequenceFilter
+# -----------------------------
+# Monument Views
+# -----------------------------
+class MonumentListView(generics.ListAPIView):
+    queryset = Monument.objects.select_related(
+        'province', 'category'
+    ).prefetch_related(
+        'images', 'sequences'
+    ).all()
+    serializer_class = MonumentSerializer
+    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
+    filterset_class = HeritageSiteFilter  # reuse same filter logic
+    search_fields = ['name', 'description']
+    ordering_fields = ['name', 'province__name', 'category__name']
 
-class HeritageSequenceRetrieveUpdateView(generics.RetrieveAPIView):
-    queryset = HeritageSequence.objects.all()
+
+class MonumentDetailView(generics.RetrieveAPIView):
+    queryset = Monument.objects.select_related(
+        'province', 'category'
+    ).prefetch_related(
+        'images', 'sequences'
+    ).all()
+    serializer_class = MonumentSerializer
+
+
+# -----------------------------
+# Heritage Sequence Views
+# -----------------------------
+class HeritageSequenceListView(generics.ListAPIView):
+    queryset = HeritageSequence.objects.select_related(
+        'heritage_site', 'heritage_site__province', 'heritage_site__category',
+        'monument', 'monument__province', 'monument__category'
+    ).prefetch_related(
+        'heritage_site__images', 'monument__images'
+    ).all()
     serializer_class = HeritageSequenceSerializer
+    filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
+    filterset_class = HeritageSequenceFilter
+    search_fields = ['title', 'details']
+    ordering_fields = ['date_start', 'date_end', 'title']
+
+
+class HeritageSequenceDetailView(generics.RetrieveAPIView):
+    queryset = HeritageSequence.objects.select_related(
+        'heritage_site', 'heritage_site__province', 'heritage_site__category',
+        'monument', 'monument__province', 'monument__category'
+    ).prefetch_related(
+        'heritage_site__images', 'monument__images'
+    ).all()
+    serializer_class = HeritageSequenceSerializer
+
+
+# -----------------------------
+# Heritage Image Views (new - for timeline filtering)
+# -----------------------------
+class HeritageImageListView(generics.ListAPIView):
+    """
+    Supports filtering by timeline:
+    ?from=1800-01-01&to=1900-12-31&phase=Restoration
+    """
+    queryset = HeritageImage.objects.select_related('heritage_site', 'monument').all()
+    serializer_class = HeritageImageSerializer
+    filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
+    filterset_class = HeritageImageFilter
+    search_fields = ['description', 'timeline_info', 'phase']
+    ordering_fields = ['date_start', 'date_end', 'created_at']
+
+
+class HeritageImageDetailView(generics.RetrieveAPIView):
+    queryset = HeritageImage.objects.select_related('heritage_site', 'monument').all()
+    serializer_class = HeritageImageSerializer

@@ -1,21 +1,33 @@
 from django.urls import path
 from .views import (
-    ProvinceListCreateView, ProvinceRetrieveUpdateView,
-    CategoryListCreateView, CategoryRetrieveUpdateView,
-    HeritageSiteListCreateView, HeritageSiteRetrieveUpdateView,
-    HeritageSequenceListCreateView, HeritageSequenceRetrieveUpdateView
+    ProvinceListView, ProvinceDetailView,
+    CategoryListView, CategoryDetailView,
+    HeritageSiteListView, HeritageSiteDetailView,
+    HeritageSequenceListView, HeritageSequenceDetailView
 )
 
 urlpatterns = [
-    path('provinces/', ProvinceListCreateView.as_view(), name='province-list'),
-    path('provinces/<int:pk>/', ProvinceRetrieveUpdateView.as_view(), name='province-detail'),
+    # -----------------------------
+    # Province Endpoints
+    # -----------------------------
+    path('provinces/', ProvinceListView.as_view(), name='province-list'),
+    path('provinces/<int:pk>/', ProvinceDetailView.as_view(), name='province-detail'),
 
-    path('categories/', CategoryListCreateView.as_view(), name='category-list'),
-    # path('categories/<int:pk>/', CategoryRetrieveUpdateView.as_view(), name='category-detail'),
+    # -----------------------------
+    # Category Endpoints
+    # -----------------------------
+    path('categories/', CategoryListView.as_view(), name='category-list'),
+    path('categories/<int:pk>/', CategoryDetailView.as_view(), name='category-detail'),
 
-    path('sites/', HeritageSiteListCreateView.as_view(), name='heritage-site-list'),
-    # path('sites/<int:pk>/', HeritageSiteRetrieveUpdateView.as_view(), name='heritage-site-detail'),
+    # -----------------------------
+    # Heritage Site Endpoints
+    # -----------------------------
+    path('sites/', HeritageSiteListView.as_view(), name='heritage-site-list'),
+    path('sites/<int:pk>/', HeritageSiteDetailView.as_view(), name='heritage-site-detail'),
 
-    path('sequences/', HeritageSequenceListCreateView.as_view(), name='heritage-sequence-list'),
-    path('sequences/<int:pk>/', HeritageSequenceRetrieveUpdateView.as_view(), name='heritage-sequence-detail'),
+    # -----------------------------
+    # Heritage Sequence Endpoints
+    # -----------------------------
+    path('sequences/', HeritageSequenceListView.as_view(), name='heritage-sequence-list'),
+    path('sequences/<int:pk>/', HeritageSequenceDetailView.as_view(), name='heritage-sequence-detail'),
 ]
