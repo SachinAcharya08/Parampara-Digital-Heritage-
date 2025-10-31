@@ -41,6 +41,7 @@ urlpatterns = [
     path("auth/", include("src.apps.auth.urls")),
     path("heritage/", include("src.apps.heritage.urls")),
     path('marketplace/',include("src.apps.marketplace.urls")),
+    path("blogs/", include("src.apps.blogs.urls")),
 ]
 
 # Serve media files during development

@@ -1,0 +1,156 @@
+// src/pages/Home.jsx
+
+import Footer from '../components/common/Footer'; // Update path based on structure
+import Navbar from '../components/common/Navbar'; // Update path based on structure
+import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
+
+// --- Placeholder Data & Components (Reused from initial plan) ---
+const eventData = [
+  { title: 'Ancient Pottery Workshop', date: 'Oct 28', desc: 'Learn traditional techniques.' },
+  { title: 'Local Folk Dance Festival', date: 'Nov 15', desc: 'A vibrant celebration of art.' },
+  { title: 'Heritage Site Clean-up', date: 'Dec 01', desc: 'Volunteer for preservation.' },
+];
+
+const productData = [
+  { name: 'Hand-woven Shawl', price: '$45', img: 'placeholder-1' },
+  { name: 'Terracotta Lamp', price: '$20', img: 'placeholder-2' },
+  { name: 'Bronze Sculpture', price: '$120', img: 'placeholder-3' },
+];
+
+const blogData = [
+  { title: 'The Story of Silk Route', excerpt: 'Tracing the historical path of trade...', img: 'blog-1' },
+  { title: 'Why Preserve Digital Heritage', excerpt: 'Understanding the importance in the digital age...', img: 'blog-2' },
+];
+
+const Card = ({ children, className = '' }) => (
+  <div 
+    className={`bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300 ${className}`}
+  >
+    {children}
+  </div>
+);
+
+const InteractiveMapSection = () => (
+  <section className="py-16 bg-neutral-soft">
+    <div className="max-w-7xl mx-auto px-4">
+      <h2 className="text-3xl font-bold text-primary-base mb-8 text-center">
+        Explore Heritage Sites Near You
+      </h2>
+      <div className="h-80 bg-gray-200 rounded-xl flex items-center justify-center mb-6 border-4 border-accent-gold/50">
+        <p className="text-gray-500">Interactive Map Component Placeholder</p>
+      </div>
+      <div className="flex justify-center space-x-4">
+        {['Events', 'Religious Sites', 'Artisans'].map((tab) => (
+          <button 
+            key={tab}
+            className={`px-4 py-2 rounded-full font-medium transition duration-150 shadow-md
+              ${tab === 'Events' ? 'bg-accent-gold text-white' : 'bg-white text-primary-base border border-primary-base/30 hover:bg-neutral-soft'}`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const EventsSection = () => (
+  <section className="py-16">
+    <div className="max-w-7xl mx-auto px-4">
+      <h2 className="text-3xl font-bold text-primary-base mb-8 text-center">
+        Upcoming Cultural Events
+      </h2>
+      <div className="flex space-x-6 overflow-x-auto pb-4">
+        {eventData.map((event, index) => (
+          <Card key={index} className="flex-shrink-0 w-80 border-t-4 border-accent-terracotta">
+            <h3 className="text-xl font-semibold text-feature-red">{event.title}</h3>
+            <p className="text-sm text-gray-500 my-2 font-mono">{event.date}</p>
+            <p className="text-primary-base">{event.desc}</p>
+            <button className="mt-4 text-accent-terracotta hover:text-feature-red font-medium text-sm">
+              View Details →
+            </button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const MarketplacePreview = () => (
+  <section className="py-16 bg-neutral-soft">
+    <div className="max-w-7xl mx-auto px-4 text-center">
+      <h2 className="text-3xl font-bold text-primary-base mb-8">
+        Support Local Artisans
+      </h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        {productData.map((product, index) => (
+          <Card key={index} className="text-left border-l-4 border-accent-gold">
+            <div className="h-40 bg-gray-300 rounded-lg mb-4 flex items-center justify-center">
+              <span className="text-gray-500">{product.img}</span>
+            </div>
+            <h3 className="text-lg font-semibold text-primary-base">{product.name}</h3>
+            <p className="text-accent-gold font-bold mt-1">{product.price}</p>
+          </Card>
+        ))}
+      </div>
+      <a 
+        href="/marketplace"
+        className="inline-block px-8 py-3 bg-accent-gold text-white font-semibold rounded-full shadow-lg hover:bg-accent-terracotta transition duration-300"
+      >
+        View Marketplace
+      </a>
+    </div>
+  </section>
+);
+
+const BlogPreview = () => (
+  <section className="py-16">
+    <div className="max-w-7xl mx-auto px-4">
+      <h2 className="text-3xl font-bold text-primary-base mb-8 text-center">
+        Latest from the Blog
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {blogData.map((blog, index) => (
+          <Card key={index} className="flex flex-col md:flex-row p-4 border-b-2 border-feature-red/50">
+            <div className="w-full md:w-1/3 h-32 md:h-auto bg-gray-300 rounded-lg flex-shrink-0 mb-4 md:mb-0 md:mr-4 flex items-center justify-center">
+              <span className="text-gray-500">{blog.img}</span>
+            </div>
+            <div className="flex-grow">
+              <h3 className="text-xl font-semibold text-feature-red mb-2">{blog.title}</h3>
+              <p className="text-primary-base mb-4 line-clamp-2">{blog.excerpt}</p>
+              <a href="#" className="text-accent-terracotta hover:text-feature-red font-medium text-sm">
+                Read More →
+              </a>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// --- Home Page Main Component ---
+const Home = () => {
+  return (
+    <div className="bg-neutral-soft min-h-screen">
+      {/* 1. Navbar */}
+      <Navbar />
+      
+      <main>
+        {/* 2. Hero Section (Slideshow) */}
+        <PhotoSlideshow /> 
+        
+        {/* 3. Main Content Sections */}
+        <InteractiveMapSection />
+        <EventsSection />
+        <MarketplacePreview />
+        <BlogPreview />
+      </main>
+
+      {/* 4. Footer */}
+      <Footer />
+    </div>
+  );
+};
+
+export default Home;
