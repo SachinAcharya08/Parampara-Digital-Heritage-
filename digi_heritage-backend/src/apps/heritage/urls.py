@@ -3,7 +3,8 @@ from .views import (
     ProvinceListView, ProvinceDetailView,
     CategoryListView, CategoryDetailView,
     HeritageSiteListView, HeritageSiteDetailView,
-    HeritageSequenceListView, HeritageSequenceDetailView
+    HeritageSequenceListView, HeritageSequenceDetailView,
+    CategoryDetailListView
 )
 
 urlpatterns = [
@@ -16,6 +17,7 @@ urlpatterns = [
     # -----------------------------
     # Category Endpoints
     # -----------------------------
+    path('categories/detail/', CategoryDetailListView.as_view(), name='category-detail-list'),
     path('categories/', CategoryListView.as_view(), name='category-list'),
     path('categories/<int:pk>/', CategoryDetailView.as_view(), name='category-detail'),
 
