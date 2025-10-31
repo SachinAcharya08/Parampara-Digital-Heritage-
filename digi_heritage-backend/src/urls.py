@@ -22,6 +22,9 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
+from django.conf import settings
+from django.conf import settings
+from django.conf.urls.static import static
 
 
 urlpatterns = [
@@ -37,4 +40,9 @@ urlpatterns = [
 
     path("auth/", include("src.apps.auth.urls")),
     path("heritage/", include("src.apps.heritage.urls")),
+    path('marketplace/',include("src.apps.marketplace.urls")),
 ]
+
+# Serve media files during development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
