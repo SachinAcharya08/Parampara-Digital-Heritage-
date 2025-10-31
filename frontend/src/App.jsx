@@ -4,6 +4,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 // 🏠 Import the pages we created
 import Home from './pages/Home.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
 import './styles/index.css';
 
 // A simple 404 Not Found component
@@ -22,6 +24,8 @@ const App = () => {
         
         {/* Home Page is the default route */}
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         
         {/* Other planned routes */}
         <Route path="/profile" element={<ProfilePage />} />
