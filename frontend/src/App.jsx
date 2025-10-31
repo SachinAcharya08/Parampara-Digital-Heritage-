@@ -1,16 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
-// Page imports
+// 🏠 Import the pages we created
 import Home from './pages/Home.jsx';
-import ProfilePage from './pages/ProfilePage.jsx';
 import Login from './pages/Login.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
 
 // Component imports
 
-import Footer from './components/Footer.jsx';
-import Chatbot from './components/Chatbot.jsx';
 import BlogPostCard from './components/BlogPostCard.jsx';
 import CreateArea from './components/CreateArea.jsx';
 
@@ -68,6 +66,8 @@ const App = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/all-province" element={<AllProvince />} />
+        <Route path="/heritage/:id" element={<HeritageDetails />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
 
