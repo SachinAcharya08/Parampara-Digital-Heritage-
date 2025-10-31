@@ -28,7 +28,7 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         username = validated_data.get("username", None)
         email = validated_data.get("email", None)
         password = validated_data.get("password", None)
-        role = validated_data.get("role", Role.ADMIN)
+        role = validated_data.get("role", Role.USER)
         phone_number = validated_data.get("phone_number", None)
         with transaction.atomic():
             user: User = User.objects.create_user(
