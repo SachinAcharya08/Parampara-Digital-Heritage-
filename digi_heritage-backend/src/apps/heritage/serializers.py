@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Province, Category, HeritageSite, HeritageSequence
+from .models import Province, HeritageCategory, HeritageSite, HeritageSequence
 
 class ProvinceSerializer(serializers.ModelSerializer):
     class Meta:
@@ -8,7 +8,7 @@ class ProvinceSerializer(serializers.ModelSerializer):
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
-        model = Category
+        model = HeritageCategory
         fields = ['id', 'main_type', 'name']
 
 class HeritageSiteSerializer(serializers.ModelSerializer):
@@ -18,7 +18,7 @@ class HeritageSiteSerializer(serializers.ModelSerializer):
         queryset=Province.objects.all(), source='province', write_only=True
     )
     category_id = serializers.PrimaryKeyRelatedField(
-        queryset=Category.objects.all(), source='category', write_only=True
+        queryset=HeritageCategory.objects.all(), source='category', write_only=True
     )
 
     class Meta:
