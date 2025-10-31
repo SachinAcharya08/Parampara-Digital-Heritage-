@@ -3,7 +3,8 @@
 import Footer from '../components/common/Footer'; // Update path based on structure
 import Navbar from '../components/common/Navbar'; // Update path based on structure
 import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
-
+import NepalMap from '../components/NepalMap'; // Nepal Map import
+import '../styles/index.css';
 // --- Placeholder Data & Components (Reused from initial plan) ---
 const eventData = [
   { title: 'Ancient Pottery Workshop', date: 'Oct 28', desc: 'Learn traditional techniques.' },
@@ -33,17 +34,22 @@ const Card = ({ children, className = '' }) => (
 const InteractiveMapSection = () => (
   <section className="py-16 bg-neutral-soft">
     <div className="max-w-7xl mx-auto px-4">
-      <h2 className="text-3xl font-bold text-primary-base mb-8 text-center">
-        Explore Heritage Sites Near You
+      <h2 className="text-4xl font-bold text-primary-base mb-4 text-center">
+        Explore Heritage Sites Across Nepal
       </h2>
-      <div className="h-80 bg-gray-200 rounded-xl flex items-center justify-center mb-6 border-4 border-accent-gold/50">
-        <p className="text-gray-500">Interactive Map Component Placeholder</p>
-      </div>
-      <div className="flex justify-center space-x-4">
+      <p className="text-center text-gray-600 mb-8 max-w-2xl mx-auto">
+        Discover Nepal's rich cultural heritage by exploring different provinces. 
+        Click on a province to learn more about its historical sites and traditions.
+      </p>
+      
+      {/* Nepal Map Component */}
+      <NepalMap />
+      
+      <div className="flex justify-center space-x-4 mt-8">
         {['Events', 'Religious Sites', 'Artisans'].map((tab) => (
           <button 
             key={tab}
-            className={`px-4 py-2 rounded-full font-medium transition duration-150 shadow-md
+            className={`px-6 py-2 rounded-full font-medium transition duration-150 shadow-md
               ${tab === 'Events' ? 'bg-accent-gold text-white' : 'bg-white text-primary-base border border-primary-base/30 hover:bg-neutral-soft'}`}
           >
             {tab}
