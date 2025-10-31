@@ -1,9 +1,11 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-import uuid
 from src.apps.common.models import BaseModel
 
 
+# ----------------------------
+# Province
+# ----------------------------
 class Province(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Province Name")
     code = models.CharField(max_length=10, unique=True, verbose_name="Province Code")
@@ -17,18 +19,19 @@ class Province(models.Model):
         ordering = ['code']
 
 
-
+# ----------------------------
+# Heritage Category
+# ----------------------------
 class HeritageCategory(models.Model):
-
     TYPE_CHOICES = [
         ('C', 'Cultural Heritage'),
         ('N', 'Natural Heritage'),
         ('M', 'Mixed Heritage'),
     ]
-    
+
     main_type = models.CharField(max_length=1, choices=TYPE_CHOICES, default='C', verbose_name="Main Type")
     name = models.CharField(max_length=150, unique=True, verbose_name="Category Name")
-    
+
     def __str__(self):
         return f"{self.get_main_type_display()} - {self.name}"
 
@@ -38,10 +41,10 @@ class HeritageCategory(models.Model):
         ordering = ['main_type', 'name']
 
 
-
+# ----------------------------
+# Heritage Site
+# ----------------------------
 class HeritageSite(BaseModel):
-
-    
     CONDITION_CHOICES = [
         ('E', 'Excellent'),
         ('G', 'Good'),
@@ -50,45 +53,13 @@ class HeritageSite(BaseModel):
     ]
 
     name = models.CharField(max_length=255, verbose_name="Site Name")
-
-
-    province = models.ForeignKey(
-        Province, 
-        on_delete=models.PROTECT, 
-        related_name='sites',
-        verbose_name="Province"
-    )
-    
-    category = models.ForeignKey(
-        HeritageCategory, 
-        on_delete=models.PROTECT, 
-        related_name='sites',
-        verbose_name="Category"
-    )
-
+    province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name='sites', verbose_name="Province")
+    category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='sites', verbose_name="Category")
     description = models.TextField(verbose_name="Detailed Description")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-180), MaxValueValidator(180)])
+    current_condition = models.CharField(max_length=1, choices=CONDITION_CHOICES, default='G')
 
-
-    latitude = models.DecimalField(
-        max_digits=9, 
-        decimal_places=6, 
-        validators=[MinValueValidator(-90), MaxValueValidator(90)],
-        verbose_name="Latitude"
-    )
-    longitude = models.DecimalField(
-        max_digits=9, 
-        decimal_places=6, 
-        validators=[MinValueValidator(-180), MaxValueValidator(180)],
-        verbose_name="Longitude"
-    )
-    
-    current_condition = models.CharField(
-        max_length=1, 
-        choices=CONDITION_CHOICES, 
-        default='G', 
-        verbose_name="Current Condition"
-    )
-    
     def __str__(self):
         return f"{self.name} ({self.province.name})"
 
@@ -99,31 +70,82 @@ class HeritageSite(BaseModel):
         unique_together = ('name', 'province')
 
 
+# ----------------------------
+# Monument
+# ----------------------------
+class Monument(BaseModel):
+    CONDITION_CHOICES = HeritageSite.CONDITION_CHOICES
 
-class HeritageSequence(models.Model):
+    name = models.CharField(max_length=255, verbose_name="Monument Name")
+    province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name='monuments')
+    category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='monuments')
+    description = models.TextField()
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-180), MaxValueValidator(180)])
+    current_condition = models.CharField(max_length=1, choices=CONDITION_CHOICES, default='G')
 
-    site = models.ForeignKey(
-        HeritageSite, 
-        on_delete=models.CASCADE, 
-        related_name='sequences',
-        verbose_name="Related Heritage Site"
+    def __str__(self):
+        return f"{self.name} ({self.province.name})"
+
+    class Meta:
+        verbose_name = "Monument"
+        verbose_name_plural = "Monuments"
+        ordering = ['province', 'category', 'name']
+        unique_together = ('name', 'province')
+
+
+# ----------------------------
+# Heritage / Monument Image
+# ----------------------------
+class HeritageImage(BaseModel):
+    heritage_site = models.ForeignKey(HeritageSite, on_delete=models.CASCADE, related_name='images', blank=True, null=True)
+    monument = models.ForeignKey(Monument, on_delete=models.CASCADE, related_name='images', blank=True, null=True)
+    image = models.ImageField(upload_to='heritage_images/')
+    description = models.TextField(blank=True, null=True)
+    timeline_info = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="e.g., 'Restoration 1995' or 'Phase 2'"
     )
-    title = models.CharField(max_length=200, verbose_name="Sequence/Event Title")
-    date_info = models.CharField(
-        max_length=100, 
-        blank=True, 
-        null=True, 
-        verbose_name="Historical Date/Era",
-        help_text="e.g., 'Construction Phase (1850)', 'Restoration (1995)'"
+    phase = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        help_text="e.g., 'Pre-restoration', 'Post-restoration'"
     )
-    details = models.TextField(verbose_name="Sequence Details")
+    date_start = models.DateField(blank=True, null=True, verbose_name="Start Date (optional)")
+    date_end = models.DateField(blank=True, null=True, verbose_name="End Date (optional)")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        target = self.heritage_site or self.monument
+        return f"{target.name} - {self.timeline_info or 'Image'}"
+
+    class Meta:
+        verbose_name = "Heritage/Monument Image"
+        verbose_name_plural = "Heritage/Monument Images"
+        ordering = ['date_start', 'timeline_info']
+
+
+# ----------------------------
+# Heritage Sequence
+# ----------------------------
+class HeritageSequence(BaseModel):
+    heritage_site = models.ForeignKey(HeritageSite, on_delete=models.CASCADE, related_name='sequences', blank=True, null=True)
+    monument = models.ForeignKey(Monument, on_delete=models.CASCADE, related_name='sequences', blank=True, null=True)
+    title = models.CharField(max_length=200)
+    date_start = models.DateField(blank=True, null=True, verbose_name="Start Date")
+    date_end = models.DateField(blank=True, null=True, verbose_name="End Date")
+    details = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.site.name} - {self.title}"
+        target = self.heritage_site or self.monument
+        return f"{target.name} - {self.title}"
 
     class Meta:
-        verbose_name = "Heritage Sequence"
-        verbose_name_plural = "Heritage Sequences"
-        ordering = ['site', 'date_info', 'title']
+        verbose_name = "Heritage/Monument Sequence"
+        verbose_name_plural = "Heritage/Monument Sequences"
+        ordering = ['date_start', 'title']

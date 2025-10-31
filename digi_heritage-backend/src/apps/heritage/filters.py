@@ -1,19 +1,32 @@
 import django_filters
-from .models import HeritageSite, HeritageSequence
+from .models import HeritageSite, HeritageSequence, HeritageImage
 
 class HeritageSiteFilter(django_filters.FilterSet):
-    province = django_filters.NumberFilter(field_name='province__id')
-    category = django_filters.NumberFilter(field_name='category__id')
-    current_condition = django_filters.CharFilter(field_name='current_condition')
+    from_date = django_filters.DateFilter(field_name='sequences__date_start', lookup_expr='gte')
+    to_date = django_filters.DateFilter(field_name='sequences__date_end', lookup_expr='lte')
+    province = django_filters.CharFilter(field_name='province__name', lookup_expr='icontains')
+    category = django_filters.CharFilter(field_name='category__name', lookup_expr='icontains')
 
     class Meta:
         model = HeritageSite
-        fields = ['province', 'category', 'current_condition']
+        fields = ['province', 'category', 'from_date', 'to_date']
+
 
 class HeritageSequenceFilter(django_filters.FilterSet):
-    site = django_filters.NumberFilter(field_name='site__id')
-    date_info = django_filters.CharFilter(field_name='date_info', lookup_expr='icontains')
+    from_date = django_filters.DateFilter(field_name='date_start', lookup_expr='gte')
+    to_date = django_filters.DateFilter(field_name='date_end', lookup_expr='lte')
+    phase = django_filters.CharFilter(field_name='phase', lookup_expr='icontains')
 
     class Meta:
         model = HeritageSequence
-        fields = ['site', 'date_info']
+        fields = ['from_date', 'to_date', 'phase']
+
+
+class HeritageImageFilter(django_filters.FilterSet):
+    from_date = django_filters.DateFilter(field_name='date_start', lookup_expr='gte')
+    to_date = django_filters.DateFilter(field_name='date_end', lookup_expr='lte')
+    phase = django_filters.CharFilter(field_name='phase', lookup_expr='icontains')
+
+    class Meta:
+        model = HeritageImage
+        fields = ['from_date', 'to_date', 'phase']
