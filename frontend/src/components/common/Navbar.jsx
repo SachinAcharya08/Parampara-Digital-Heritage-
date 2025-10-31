@@ -19,7 +19,7 @@ const Navbar = () => {
   const Logo = () => (
     <div className="flex items-center space-x-3">
       {/* Logo image - Made bigger */}
-      <div className="w-14 h-14 rounded-full overflow-hidden shadow-md">
+      <div className="w-14 h-14 rounded-full overflow-hidden ">
         <img src={logo} alt="Parampara Logo" className="w-full h-full object-cover" />
       </div>
       <span className="text-2xl font-serif font-bold text-primary-base hidden md:block">
