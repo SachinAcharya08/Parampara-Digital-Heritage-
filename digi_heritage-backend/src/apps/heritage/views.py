@@ -8,7 +8,8 @@ from .models import (
 from .serializers import (
     ProvinceSerializer, CategorySerializer,
     HeritageSiteSerializer, MonumentSerializer,
-    HeritageSequenceSerializer, HeritageImageSerializer
+    HeritageSequenceSerializer, HeritageImageSerializer,
+    CategoryDetailSerializers
 )
 from .filters import (
     HeritageSiteFilter, HeritageSequenceFilter, HeritageImageFilter
@@ -25,6 +26,8 @@ class ProvinceListView(generics.ListAPIView):
         'monuments__images'
     ).all()
     serializer_class = ProvinceSerializer
+    
+
 
 
 class ProvinceDetailView(generics.RetrieveAPIView):
@@ -40,6 +43,10 @@ class ProvinceDetailView(generics.RetrieveAPIView):
 # -----------------------------
 # Category Views
 # -----------------------------
+class CategoryDetailListView(generics.ListAPIView):
+    serializer_class = CategoryDetailSerializers
+    queryset = HeritageCategory.objects.all()
+
 class CategoryListView(generics.ListAPIView):
     queryset = HeritageCategory.objects.prefetch_related(
         'sites__province',
