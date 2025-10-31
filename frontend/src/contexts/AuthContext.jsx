@@ -113,13 +113,48 @@ export const AuthProvider = ({ children }) => {
         data?.data?.access ||
         null;
 
+      let fetchedProfile = null;
       if (maybeToken) {
         saveToken(maybeToken);
+
+        // Try to fetch the real user profile using the obtained token.
+        // Try several common endpoints until one succeeds.
+        const profileEndpoints = ['/auth/me/', '/users/me/', '/auth/user/', '/profile/'];
+        for (const ep of profileEndpoints) {
+          try {
+            const profileUrl = apiUrl(ep);
+            const profileRes = await fetch(profileUrl, {
+              method: 'GET',
+              headers: { Authorization: `Bearer ${maybeToken}`, 'Content-Type': 'application/json' },
+            });
+            if (!profileRes.ok) {
+              console.debug('[Auth] profile fetch failed for', ep, 'status', profileRes.status);
+              continue;
+            }
+            const profileJson = await profileRes.json();
+            const realUser = profileJson?.user || profileJson?.data?.user || profileJson || null;
+            if (realUser) {
+              fetchedProfile = realUser;
+              console.debug('[Auth] fetched profile from', ep, fetchedProfile);
+              break;
+            }
+          } catch (err) {
+            console.debug('[Auth] profile fetch error for', ep, err);
+          }
+        }
       }
 
-      // Save user if present
+      // Save user if present either from login response or fetched profile
       const maybeUser = data?.user || data?.data?.user || null;
-      if (maybeUser) saveUser(maybeUser);
+      if (maybeUser) {
+        saveUser(maybeUser);
+      } else if (fetchedProfile) {
+        saveUser(fetchedProfile);
+      } else if (maybeToken) {
+        // Create a minimal fallback user so UI updates immediately
+        const fallbackUser = { username };
+        saveUser(fallbackUser);
+      }
 
       setLoading(false);
       return { success: true, data, token: maybeToken };
@@ -133,12 +168,22 @@ export const AuthProvider = ({ children }) => {
   const signup = async (payload) => {
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/auth/register/'), {
+      const url = apiUrl('/auth/register/');
+      console.debug('[Auth] signup request to:', url);
+      console.debug('[Auth] signup payload keys:', Object.keys(payload));
+      const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        console.error('[Auth] signup parse error', parseErr);
+      }
+      console.debug('[Auth] signup response status:', res.status);
+      console.debug('[Auth] signup response body:', data);
       if (!res.ok) throw new Error(data?.detail || data?.message || 'Registration failed');
 
       setLoading(false);
