@@ -18,7 +18,7 @@ class Province(models.Model):
 
 
 
-class Category(models.Model):
+class HeritageCategory(models.Model):
 
     TYPE_CHOICES = [
         ('C', 'Cultural Heritage'),
@@ -60,7 +60,7 @@ class HeritageSite(BaseModel):
     )
     
     category = models.ForeignKey(
-        Category, 
+        HeritageCategory, 
         on_delete=models.PROTECT, 
         related_name='sites',
         verbose_name="Category"
