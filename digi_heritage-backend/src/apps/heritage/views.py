@@ -1,6 +1,6 @@
 from rest_framework import generics
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Province, Category, HeritageSite, HeritageSequence
+from .models import Province, HeritageCategory, HeritageSite, HeritageSequence
 from .serializers import (
     ProvinceSerializer, CategorySerializer,
     HeritageSiteSerializer, HeritageSequenceSerializer
@@ -18,11 +18,11 @@ class ProvinceRetrieveUpdateView(generics.RetrieveAPIView):
 
 # Category Views
 class CategoryListCreateView(generics.ListAPIView):
-    queryset = Category.objects.all()
+    queryset = HeritageCategory.objects.all()
     serializer_class = CategorySerializer
 
 class CategoryRetrieveUpdateView(generics.RetrieveAPIView):
-    queryset = Category.objects.all()
+    queryset = HeritageCategory.objects.all()
     serializer_class = CategorySerializer
 
 # HeritageSite Views

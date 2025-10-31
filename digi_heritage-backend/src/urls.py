@@ -37,4 +37,5 @@ urlpatterns = [
 
     path("auth/", include("src.apps.auth.urls")),
     path("heritage/", include("src.apps.heritage.urls")),
+    path("blogs/", include("src.apps.blogs.urls")),
 ]
