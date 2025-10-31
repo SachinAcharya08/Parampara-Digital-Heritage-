@@ -55,7 +55,7 @@ class User(BaseModel, AbstractBaseUser, PermissionsMixin):
     role = models.CharField(
         max_length=20, 
         choices=Role.choices,
-        default=Role.ADMIN
+        default=Role.USER
     )
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
