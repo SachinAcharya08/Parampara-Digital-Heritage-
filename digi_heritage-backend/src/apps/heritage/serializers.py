@@ -66,6 +66,11 @@ class ProvinceSerializer(serializers.ModelSerializer):
 # -----------------------------
 # Category Serializer
 # -----------------------------
+class CategoryDetailSerializers(serializers.ModelSerializer):
+    class Meta:
+        model=HeritageCategory
+        fields='__all__'
+        
 class CategorySerializer(serializers.ModelSerializer):
     sites = HeritageSiteNestedSerializer(many=True, read_only=True)
     monuments = MonumentNestedSerializer(many=True, read_only=True)
