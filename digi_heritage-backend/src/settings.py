@@ -6,6 +6,11 @@ from decouple import config
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+
+# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-(11u5g6-l#h*@f*dw3b_dwpl4thshk_2xs7y)5bzbkx_ahqq(m')
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -18,6 +23,7 @@ ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="").split(",")
 
 INSTALLED_APPS = [
     'jazzmin',
+    'channels',
 
     "django.contrib.admin",
     "django.contrib.auth",
@@ -35,9 +41,9 @@ INSTALLED_APPS = [
     'corsheaders',
 
 
+    "src.apps.auth",
 
-
-    'django.contrib.sites',
+    'django.contrib.sites', 
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
@@ -64,7 +70,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+
     'allauth.account.middleware.AccountMiddleware',
+    
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -87,6 +95,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "src.wsgi.application"
+
+ASGI_APPLICATION = "src.asgi.application"
 
 
 # Database
@@ -133,8 +143,8 @@ REST_FRAMEWORK = {
 DRF_STANDARDIZED_ERRORS = {"ENABLE_IN_DEBUG_FOR_UNHANDLED_EXCEPTIONS": True}
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'My Project API',
-    'DESCRIPTION': 'API documentation for my project',
+    'TITLE': 'Digital Heritage and preservation',
+    'DESCRIPTION': 'digital heritage api',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,  # Only needed if using /schema/
 }
@@ -170,7 +180,8 @@ USE_I18N = True
 USE_TZ = True
 
 
-
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
@@ -178,11 +189,13 @@ MEDIA_URL = "media/"
 STATIC_URL = "static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# AUTH_USER_MODEL = "authentication.User"
+AUTH_USER_MODEL = "authentication.User"
 
 from datetime import timedelta
 # JWT Configuration
@@ -224,7 +237,6 @@ SIMPLE_JWT = {
     "SLIDING_TOKEN_OBTAIN_SERIALIZER": "rest_framework_simplejwt.serializers.TokenObtainSlidingSerializer",
     "SLIDING_TOKEN_REFRESH_SERIALIZER": "rest_framework_simplejwt.serializers.TokenRefreshSlidingSerializer",
 }
-
 
 
 
@@ -272,17 +284,19 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
 
 
-
+# settings.py
 
 JAZZMIN_SETTINGS = {
-    "site_title": "🚀 MyProject Admin",
+    "site_title": "Digital Heritage and Reservation Admin",
     "site_header": "MyProject Dashboard",
-
+    # "site_logo": "https://i.pravatar.cc/150?img=3", 
     "site_brand": "MyProject",
     "welcome_sign": "Welcome to MyProject Management",
     "copyright": "MyProject © 2025",
     "search_model": "auth.User",
-    "user_avatar": "https://i.pravatar.cc/150?img=3", 
+    "user_avatar": "https://i.pravatar.cc/150?img=3",  # optional avatar in navbar
+
+    # UI tweaks
     "show_sidebar": True,
     "navigation_expanded": True,
     "topmenu_links": [
@@ -291,7 +305,7 @@ JAZZMIN_SETTINGS = {
         {"model": "auth.user"},
     ],
 
-
+    # Icons for apps and models
     "icons": {
         "auth": "fas fa-users-cog",
         "auth.user": "fas fa-user",
@@ -300,10 +314,10 @@ JAZZMIN_SETTINGS = {
         "myapp.mymodel": "fas fa-database",
     },
 
-
+    # Ordering
     "order_with_respect_to": ["auth", "myapp"],
 
-
+    # Color mode
     "show_ui_builder": True,
     "custom_css": "css/admin_custom.css",
 }
@@ -314,12 +328,12 @@ JAZZMIN_UI_TWEAKS = {
     "body_small_text": False,
     "brand_small_text": False,
     "accent": "accent-primary",
-    "navbar": "navbar-dark navbar-primary", 
+    "navbar": "navbar-dark navbar-primary",  # dark navbar
     "no_navbar_border": False,
     "navbar_fixed": True,
     "layout_boxed": False,
     "footer_fixed": True,
-    "body_custom_classes": "bg-gradient-dark",  
+    "body_custom_classes": "bg-gradient-dark",  # premium dark gradient background
     "brand_classes": "text-white font-weight-bold",
     "button_classes": "btn-outline-primary",
     "form_label_classes": "text-light",
