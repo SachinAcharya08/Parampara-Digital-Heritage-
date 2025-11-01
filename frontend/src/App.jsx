@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
 // 🏠 Import the pages we created
+import Chatbot from './components/Chatbot.jsx';
+import Footer from './components/common/Footer.jsx';
+import AllProvince from './pages/AllProvince.jsx';
+import HeritageDetails from './pages/HeritageDetails.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
-
 // Component imports
 
 import BlogPostCard from './components/BlogPostCard.jsx';
