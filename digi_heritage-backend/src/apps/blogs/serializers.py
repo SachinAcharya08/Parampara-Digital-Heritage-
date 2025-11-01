@@ -1,13 +1,16 @@
 from rest_framework import serializers
+from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.types import OpenApiTypes
 from .models import BlogPost, BlogLike, BlogComment
 
 
 class BlogCommentSerializer(serializers.ModelSerializer):
     user = serializers.StringRelatedField(read_only=True)
+    username = serializers.CharField(source='user.username', read_only=True)
 
     class Meta:
         model = BlogComment
-        fields = ['id', 'user', 'content', 'created_at']
+        fields = ['id', 'user', 'username', 'content', 'created_at']
 
 
 class BlogPostSerializer(serializers.ModelSerializer):
@@ -30,11 +33,11 @@ class BlogPostSerializer(serializers.ModelSerializer):
         validated_data['author'] = request.user
         return super().create(validated_data)
 
+    @extend_schema_field(OpenApiTypes.BOOL)
     def get_liked_by_me(self, obj):
         """Return True if the requesting user has liked this post."""
         request = self.context.get('request')
         user = getattr(request, 'user', None)
         if not user or not user.is_authenticated:
             return False
-        from .models import BlogLike
         return BlogLike.objects.filter(user=user, post=obj).exists()

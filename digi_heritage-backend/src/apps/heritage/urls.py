@@ -25,7 +25,7 @@ urlpatterns = [
     # Heritage Site Endpoints
     # -----------------------------
     path('sites/', HeritageSiteListView.as_view(), name='heritage-site-list'),
-    path('sites/<int:pk>/', HeritageSiteDetailView.as_view(), name='heritage-site-detail'),
+    path('sites/<uuid:pk>/', HeritageSiteDetailView.as_view(), name='heritage-site-detail'),
 
     # -----------------------------
     # Heritage Sequence Endpoints
