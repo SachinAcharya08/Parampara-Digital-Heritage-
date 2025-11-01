@@ -82,8 +82,8 @@ function HeritageTimeline({ heritageData }) {
               <div 
                 className="relative flex justify-center items-center mx-auto"
                 style={{
-                  height: '320px',
-                  width: '320px',
+                  height: '280px',
+                  width: '280px',
                   maxWidth: '100%',
                   perspective: '1000px'
                 }}
@@ -110,13 +110,13 @@ function HeritageTimeline({ heritageData }) {
                           isActive ? 'z-10 opacity-100' : 'z-0 opacity-0'
                         }`}
                         style={{
-                          width: '260px',
-                          height: '260px',
+                          width: '220px',
+                          height: '220px',
                           maxWidth: '80vw',
                           maxHeight: '80vw',
                           transform: isActive 
-                            ? `rotateX(${inverseAngle}deg) translateZ(350px) scale(1)`
-                            : `rotateX(${imageRotation}deg) translateZ(350px) scale(0.9)`,
+                            ? `rotateX(${inverseAngle}deg) translateZ(300px) scale(1)`
+                            : `rotateX(${imageRotation}deg) translateZ(300px) scale(0.9)`,
                           transition: 'transform 0.7s ease-in-out, opacity 0.3s ease-in-out',
                           backfaceVisibility: 'hidden'
                         }}

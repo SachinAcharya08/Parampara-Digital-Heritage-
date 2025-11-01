@@ -61,19 +61,7 @@ const NepalMap = () => {
       
       </svg>
       
-      {/* Legend */}
-      <div className="mt-6 text-center">
-        <div className="inline-flex items-center gap-4 bg-white px-6 py-3 rounded-lg shadow-md">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-primary-base rounded"></div>
-            <span className="text-sm text-primary-base font-medium">Province</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 bg-accent-gold rounded"></div>
-            <span className="text-sm text-primary-base font-medium">Hover State</span>
-          </div>
-        </div>
-      </div>
+    
     </div>
   );
 };

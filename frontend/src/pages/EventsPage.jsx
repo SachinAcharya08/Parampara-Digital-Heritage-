@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
 const EventsPage = () => {
   const [events, setEvents] = useState([]);
@@ -50,15 +50,43 @@ const EventsPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredEvents.length > 0 ? (
             filteredEvents.map(event => (
-              <div key={event.id} className="bg-white rounded-lg shadow p-6 flex flex-col">
-                <h2 className="font-bold text-xl mb-2">{event.title}</h2>
-                <p className="text-gray-600 mb-1">{event.date} | {event.location}</p>
-                <p className="mb-2 text-sm text-gray-700">{event.short_description}</p>
-                <a href={`/events/${event.slug}`} className="mt-auto text-parampara-olive hover:underline">View Details</a>
+              <div key={event.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                {event.image && (
+                  <img 
+                    src={event.image} 
+                    alt={event.title}
+                    className="w-full h-48 object-cover"
+                  />
+                )}
+                <div className="p-6 flex flex-col">
+                  {event.is_upcoming && (
+                    <span className="inline-block px-3 py-1 mb-2 text-xs font-semibold text-white bg-accent-gold rounded-full self-start">
+                      Upcoming
+                    </span>
+                  )}
+                  <h2 className="font-bold text-xl mb-2 text-primary-base">{event.title}</h2>
+                  <p className="text-gray-600 mb-1 text-sm">
+                    <span className="font-medium">📅 {new Date(event.date).toLocaleDateString('en-US', { 
+                      year: 'numeric', 
+                      month: 'long', 
+                      day: 'numeric' 
+                    })}</span>
+                  </p>
+                  <p className="text-gray-600 mb-3 text-sm">
+                    <span className="font-medium">📍 {event.location}</span>
+                  </p>
+                  <p className="mb-4 text-sm text-gray-700 line-clamp-3">{event.short_description}</p>
+                  <a 
+                    href={`/events/${event.id}`} 
+                    className="mt-auto inline-block px-4 py-2 bg-primary-base text-white rounded-lg hover:bg-accent-gold transition-colors duration-300 text-center"
+                  >
+                    View Details
+                  </a>
+                </div>
               </div>
             ))
           ) : (
-            !loading && <p>No events found.</p>
+            !loading && <p className="text-gray-600 text-center col-span-full">No events found.</p>
           )}
         </div>
       </main>
