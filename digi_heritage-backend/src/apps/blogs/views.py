@@ -6,7 +6,7 @@ from .serializers import BlogPostSerializer, BlogCommentSerializer
 
 
 class BlogPostListCreateView(generics.ListCreateAPIView):
-    queryset = BlogPost.objects.all().select_related('category', 'author')
+    queryset = BlogPost.objects.filter(status="active").select_related('category', 'author')
     serializer_class = BlogPostSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
