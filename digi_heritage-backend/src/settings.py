@@ -194,8 +194,13 @@ USE_TZ = True
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 # MEDIA_URL should start and end with a slash so generated urls are absolute under root
 MEDIA_URL = "/media/"
-STATIC_URL = "static/"
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATIC_URL = '/static/'                     # URL prefix
+
+STATICFILES_DIRS = [                        # Folders Django looks for static files
+    BASE_DIR / "static",                    
+]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"     
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -347,3 +352,11 @@ JAZZMIN_UI_TWEAKS = {
     "form_label_classes": "text-light",
     "form_field_classes": "form-control form-control-sm",
 }
+
+# Celery Configuration
+CELERY_BROKER_URL = 'redis://localhost:6379/0'  # Redis broker
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'Asia/Kathmandu'

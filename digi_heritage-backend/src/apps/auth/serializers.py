@@ -5,6 +5,7 @@ from django.db import transaction
 from src.apps.common.otp import OTPhandlers, OTPAction
 from src.apps.common.serializers import DynamicSerializer
 from django.db.models import Q
+from src.apps.blogs.serializers import BlogPostSerializer
 
 
 
@@ -113,6 +114,8 @@ class UserSerializer(DynamicSerializer):
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
+    # include blog posts authored by the user
+    blog_posts = BlogPostSerializer(many=True, read_only=True)
 
     class Meta:
         model = User
@@ -127,6 +130,7 @@ class UserDetailSerializer(serializers.ModelSerializer):
             "phone_number",
             "status",
             "date_joined",
+            "blog_posts",
         )
 
 

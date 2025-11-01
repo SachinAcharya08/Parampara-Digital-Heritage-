@@ -6,6 +6,7 @@ import Footer from '../components/common/Footer'; // Update path based on struct
 import Navbar from '../components/common/Navbar'; // Update path based on structure
 import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
 import NepalMap from '../components/NepalMap'; // Nepal Map import
+import ContactForm from "./ContactForm";
 import '../styles/index.css';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
@@ -409,6 +410,7 @@ const Home = () => {
         <MarketplacePreview />
         <BlogPreview />
       </main>
+      <ContactForm />
       <Footer />
     </div>
   );
