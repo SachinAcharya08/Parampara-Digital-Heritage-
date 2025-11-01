@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
+import Navbar from '../components/common/Navbar';
 
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
@@ -38,7 +38,7 @@ const EventDetailPage = () => {
   });
 
   return (
-    <div className="bg-parampara-background min-h-screen">
+    <div className="bg-neutral-soft min-h-screen">
       <Navbar />
       <div className="max-w-4xl mx-auto my-8 p-6 sm:p-8 bg-white rounded-xl shadow-lg">
         <img 
