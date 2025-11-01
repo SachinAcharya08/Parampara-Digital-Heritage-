@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
+import HeritageTimeline from '../components/HeritageTimeline';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
@@ -53,7 +54,7 @@ function HeritageDetails() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-neutral-soft">
       <Navbar />
       
       <main className="flex-grow container mx-auto px-4 py-8">
@@ -191,12 +192,6 @@ function HeritageDetails() {
                     )}
                   </div>
                 )}
-
-                {/* Description */}
-                <div className="bg-white shadow-md rounded-lg p-6">
-                  <h2 className="text-xl font-semibold mb-4">Description</h2>
-                  <p className="text-gray-700 leading-relaxed">{heritageData.description}</p>
-                </div>
               </div>
 
               {/* Right Column - Info & Map */}
@@ -272,6 +267,9 @@ function HeritageDetails() {
                 </div>
               </div>
             </div>
+
+            {/* Historical Timeline Component - Full Width */}
+            <HeritageTimeline heritageData={heritageData} />
           </div>
         )}
       </main>
