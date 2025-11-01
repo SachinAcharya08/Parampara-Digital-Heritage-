@@ -56,6 +56,7 @@ class HeritageSite(BaseModel):
     name = models.CharField(max_length=255, verbose_name="Site Name")
     image= models.ImageField(upload_to='heritage_site_images/', blank=True, null=True)
     province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name='sites', verbose_name="Province")
+    district= models.CharField(max_length=100, verbose_name="District", default="null")
     category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='sites', verbose_name="Category")
     description = models.TextField(verbose_name="Detailed Description")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-90), MaxValueValidator(90)])
@@ -80,6 +81,7 @@ class Monument(BaseModel):
 
     name = models.CharField(max_length=255, verbose_name="Monument Name")
     province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name='monuments')
+    district= models.CharField(max_length=100, verbose_name="District", default="null")
     category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='monuments')
     description = models.TextField()
     latitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-90), MaxValueValidator(90)])
