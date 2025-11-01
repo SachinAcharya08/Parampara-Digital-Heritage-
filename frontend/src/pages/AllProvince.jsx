@@ -31,6 +31,7 @@ function AllProvince() {
         throw new Error(`Failed to fetch data: ${response.statusText}`);
       }
       const data = await response.json();
+      console.log('Province data received:', data); // Debug log
       setDistrictData(data);
     } catch (err) {
       setError(err.message);
@@ -86,11 +87,23 @@ function AllProvince() {
                       {site.images && site.images.length > 0 && (
                         <div className="relative">
                           <img
-                            src={site.images[0].image}
+                            src={site.images[0].image.startsWith('http') 
+                              ? site.images[0].image 
+                              : `${API_BASE}${site.images[0].image}`}
                             alt={site.name}
                             className="w-full h-48 object-cover"
+                            crossOrigin="anonymous"
                             onError={(e) => {
-                              e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                              console.error('❌ Site image failed to load for:', site.name);
+                              console.error('Image URL:', site.images[0].image);
+                              e.target.style.display = 'none';
+                              const fallback = document.createElement('div');
+                              fallback.className = 'w-full h-48 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+                              fallback.innerHTML = `<span class="text-5xl">🏛️</span>`;
+                              e.target.parentElement.appendChild(fallback);
+                            }}
+                            onLoad={(e) => {
+                              console.log('✅ Site image loaded:', site.name);
                             }}
                           />
                           {site.images.length > 1 && (
@@ -108,21 +121,36 @@ function AllProvince() {
                         <p className="text-sm text-gray-600 mb-2">
                           <span className="font-medium">Province:</span> {site.province_name}
                         </p>
-                        <p className="text-sm text-gray-700 mb-3 line-clamp-3">{site.description}</p>
-                        <div className="text-xs text-gray-500 space-y-1 border-t pt-2">
-                          <p><span className="font-medium">Location:</span> {site.latitude}, {site.longitude}</p>
-                          <p>
-                            <span className="font-medium">Condition:</span>{' '}
-                            <span className={`px-2 py-0.5 rounded ${
-                              site.current_condition === 'G' ? 'bg-green-100 text-green-800' :
-                              site.current_condition === 'F' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-red-100 text-red-800'
-                            }`}>
-                              {site.current_condition === 'G' ? 'Good' : 
-                               site.current_condition === 'F' ? 'Fair' : 
-                               site.current_condition === 'P' ? 'Poor' : site.current_condition}
-                            </span>
+                        {site.district && (
+                          <p className="text-sm text-gray-600 mb-2">
+                            <span className="font-medium">District:</span> {site.district}
                           </p>
+                        )}
+                        {site.description && (
+                          <p className="text-sm text-gray-700 mb-3 line-clamp-3">{site.description}</p>
+                        )}
+                        <div className="text-xs text-gray-500 space-y-1 border-t pt-2">
+                          {site.latitude && site.longitude && (
+                            <p><span className="font-medium">Coordinates:</span> {site.latitude}, {site.longitude}</p>
+                          )}
+                          {site.current_condition && (
+                            <p>
+                              <span className="font-medium">Condition:</span>{' '}
+                              <span className={`px-2 py-0.5 rounded ${
+                                site.current_condition === 'E' ? 'bg-blue-100 text-blue-800' :
+                                site.current_condition === 'G' ? 'bg-green-100 text-green-800' :
+                                site.current_condition === 'F' ? 'bg-yellow-100 text-yellow-800' :
+                                site.current_condition === 'P' ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {site.current_condition === 'E' ? 'Excellent' :
+                                 site.current_condition === 'G' ? 'Good' : 
+                                 site.current_condition === 'F' ? 'Fair' : 
+                                 site.current_condition === 'P' ? 'Poor' : 
+                                 site.current_condition}
+                              </span>
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -144,11 +172,23 @@ function AllProvince() {
                       {monument.images && monument.images.length > 0 && (
                         <div className="relative">
                           <img
-                            src={monument.images[0].image}
+                            src={monument.images[0].image.startsWith('http') 
+                              ? monument.images[0].image 
+                              : `${API_BASE}${monument.images[0].image}`}
                             alt={monument.name}
                             className="w-full h-48 object-cover"
+                            crossOrigin="anonymous"
                             onError={(e) => {
-                              e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                              console.error('❌ Monument image failed to load for:', monument.name);
+                              console.error('Image URL:', monument.images[0].image);
+                              e.target.style.display = 'none';
+                              const fallback = document.createElement('div');
+                              fallback.className = 'w-full h-48 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+                              fallback.innerHTML = `<span class="text-5xl">🏛️</span>`;
+                              e.target.parentElement.appendChild(fallback);
+                            }}
+                            onLoad={(e) => {
+                              console.log('✅ Monument image loaded:', monument.name);
                             }}
                           />
                           {monument.images.length > 1 && (
@@ -166,21 +206,36 @@ function AllProvince() {
                         <p className="text-sm text-gray-600 mb-2">
                           <span className="font-medium">Province:</span> {monument.province_name}
                         </p>
-                        <p className="text-sm text-gray-700 mb-3 line-clamp-3">{monument.description}</p>
-                        <div className="text-xs text-gray-500 space-y-1 border-t pt-2">
-                          <p><span className="font-medium">Location:</span> {monument.latitude}, {monument.longitude}</p>
-                          <p>
-                            <span className="font-medium">Condition:</span>{' '}
-                            <span className={`px-2 py-0.5 rounded ${
-                              monument.current_condition === 'G' ? 'bg-green-100 text-green-800' :
-                              monument.current_condition === 'F' ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-red-100 text-red-800'
-                            }`}>
-                              {monument.current_condition === 'G' ? 'Good' : 
-                               monument.current_condition === 'F' ? 'Fair' : 
-                               monument.current_condition === 'P' ? 'Poor' : monument.current_condition}
-                            </span>
+                        {monument.district && (
+                          <p className="text-sm text-gray-600 mb-2">
+                            <span className="font-medium">District:</span> {monument.district}
                           </p>
+                        )}
+                        {monument.description && (
+                          <p className="text-sm text-gray-700 mb-3 line-clamp-3">{monument.description}</p>
+                        )}
+                        <div className="text-xs text-gray-500 space-y-1 border-t pt-2">
+                          {monument.latitude && monument.longitude && (
+                            <p><span className="font-medium">Coordinates:</span> {monument.latitude}, {monument.longitude}</p>
+                          )}
+                          {monument.current_condition && (
+                            <p>
+                              <span className="font-medium">Condition:</span>{' '}
+                              <span className={`px-2 py-0.5 rounded ${
+                                monument.current_condition === 'E' ? 'bg-blue-100 text-blue-800' :
+                                monument.current_condition === 'G' ? 'bg-green-100 text-green-800' :
+                                monument.current_condition === 'F' ? 'bg-yellow-100 text-yellow-800' :
+                                monument.current_condition === 'P' ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {monument.current_condition === 'E' ? 'Excellent' :
+                                 monument.current_condition === 'G' ? 'Good' : 
+                                 monument.current_condition === 'F' ? 'Fair' : 
+                                 monument.current_condition === 'P' ? 'Poor' : 
+                                 monument.current_condition}
+                              </span>
+                            </p>
+                          )}
                         </div>
                         <button 
                           className="mt-3 w-full bg-primary-base text-white py-2 rounded hover:bg-accent-gold transition-colors text-sm font-medium"

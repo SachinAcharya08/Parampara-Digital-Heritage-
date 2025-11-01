@@ -6,8 +6,8 @@ import Footer from '../components/common/Footer'; // Update path based on struct
 import Navbar from '../components/common/Navbar'; // Update path based on structure
 import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
 import NepalMap from '../components/NepalMap'; // Nepal Map import
-import ContactForm from "./ContactForm";
 import '../styles/index.css';
+import ContactForm from "./ContactForm";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
@@ -190,79 +190,87 @@ const MarketplacePreview = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
           {products.map((product) => {
-            const discount = calculateDiscount(product.original_price, product.price);
+            const img = (product.images && product.images.length > 0) ? product.images[0] : null;
+            const title = product.title || product.name || 'Untitled';
+            const price = product.price || 0;
+            const originalPrice = product.original_price || null;
+            const currency = product.currency || 'NPR';
+            const description = product.short_description || product.description || '';
+            const rating = product.rating || 4.5;
+            const discount = calculateDiscount(originalPrice, price);
             
             return (
-              <Card key={product.id} className="text-left overflow-hidden hover:scale-105 hover:shadow-2xl transition-all duration-300 border border-accent-gold/20">
-                {/* Product Image */}
-                <div className="relative h-48 md:h-56 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-                  {product.images && product.images.length > 0 ? (
-                    <img 
-                      src={product.images[0]} 
-                      alt={product.title} 
-                      className="w-full h-full object-cover"
+              <a
+                key={product.id}
+                href={`/marketplace/product/${product.id}`}
+                className="group bg-white rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
+              >
+                {/* Image Container */}
+                <div className="relative h-48 bg-gray-100 overflow-hidden">
+                  {img ? (
+                    <img
+                      src={img}
+                      alt={title}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-                      No image
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="text-gray-400">No image</span>
                     </div>
                   )}
                   
                   {/* Discount Badge */}
                   {discount && (
-                    <div className="absolute top-2 left-2 bg-black text-white px-2.5 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow-lg">
                       {discount}% OFF
                     </div>
                   )}
                 </div>
 
-                {/* Product Info */}
-                <h3 className="text-base md:text-lg font-semibold text-primary-base mb-2 line-clamp-2">{product.title}</h3>
-                
-                {/* Price Section */}
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-xl md:text-2xl font-bold text-primary-base">
-                    ${product.price}
-                  </span>
-                  {product.original_price && product.original_price > product.price && (
-                    <span className="text-gray-400 line-through text-base md:text-lg">
-                      ${product.original_price}
-                    </span>
-                  )}
-                </div>
+                {/* Content */}
+                <div className="p-4">
+                  <h3 className="text-lg font-semibold text-primary-base mb-2 line-clamp-1 group-hover:text-accent-gold transition-colors">
+                    {title}
+                  </h3>
 
-                {/* Rating */}
-                {product.rating && (
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex text-yellow-400 text-sm">
-                      {[...Array(5)].map((_, i) => (
-                        <span key={i}>
-                          {i < Math.floor(product.rating) ? '★' : '☆'}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded text-xs font-semibold">
-                      {product.rating.toFixed(1)}
+                  {/* Price */}
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-xl font-bold text-accent-gold">
+                      {currency} {price.toLocaleString()}
                     </span>
+                    {originalPrice && originalPrice > price && (
+                      <span className="text-sm text-gray-400 line-through">
+                        {currency} {originalPrice.toLocaleString()}
+                      </span>
+                    )}
                   </div>
-                )}
 
-                {/* Add to Cart Button */}
-                <a
-                  href={`/marketplace/${product.id}`}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 bg-gradient-to-r from-primary-base to-accent-gold text-white font-semibold rounded-lg hover:from-accent-gold hover:to-accent-terracotta transition-all duration-300 shadow-md hover:shadow-lg text-sm"
-                >
-                  <svg 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    className="h-4 w-4" 
-                    viewBox="0 0 20 20" 
-                    fill="currentColor"
-                  >
-                    <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
-                  </svg>
-                  View Product
-                </a>
-              </Card>
+                  {/* Rating */}
+                  <div className="flex items-center gap-1 mb-3">
+                    {[...Array(5)].map((_, i) => (
+                      <svg
+                        key={i}
+                        className={`w-4 h-4 ${i < Math.floor(rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                    <span className="text-sm text-gray-600 ml-1">({rating})</span>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-sm text-gray-600 line-clamp-2 mb-4">
+                    {description}
+                  </p>
+
+                  {/* View Button */}
+                  <button className="w-full bg-accent-gold text-white py-2 rounded-lg font-medium hover:bg-accent-terracotta transition-colors">
+                    View Details
+                  </button>
+                </div>
+              </a>
             );
           })}
         </div>
