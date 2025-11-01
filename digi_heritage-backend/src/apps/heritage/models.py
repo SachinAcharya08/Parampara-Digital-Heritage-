@@ -89,7 +89,7 @@ class HeritageSite(BaseModel):
         """Return HTML snippet for first related image as a thumbnail."""
         first_image = self.images.first()
         if first_image and first_image.image:
-            return {first_image.image.url}
+            return f'{first_image.image.url}'
         return "No Image"
 
     class Meta:
