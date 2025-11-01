@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
+import HeritageQuiz from '../components/HeritageQuiz';
 import HeritageTimeline from '../components/HeritageTimeline';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
@@ -271,6 +272,23 @@ function HeritageDetails() {
             {/* Section 3: Historical Timeline */}
             <div className="bg-gradient-to-b from-gray-50 to-white py-12">
               <HeritageTimeline heritageData={heritageData} />
+            </div>
+            
+            <div className="bg-gradient-to-br from-primary-base/5 via-accent-gold/5 to-white py-12 px-4 relative z-30">
+              <div className="max-w-7xl mx-auto mb-8">
+                <div className="flex items-center justify-center mb-3">
+                  <div className="h-0.5 w-12 bg-accent-gold rounded"></div>
+                  <span className="mx-3 text-accent-gold font-medium text-xs tracking-wider uppercase">Test Your Knowledge</span>
+                  <div className="h-0.5 w-12 bg-accent-gold rounded"></div>
+                </div>
+                <h2 className="text-3xl md:text-4xl font-bold text-primary-base text-center mb-4 font-heading">
+                  Heritage Quiz
+                </h2>
+                <p className="text-center text-gray-600 max-w-2xl mx-auto mb-8 font-sans">
+                  Test your knowledge about {heritageData.name} and its fascinating history
+                </p>
+              </div>
+              <HeritageQuiz heritageData={heritageData} />
             </div>
           </div>
         )}

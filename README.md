@@ -18,7 +18,51 @@
 
 ## 🎯 Overview
 
-**Parampara** is a comprehensive digital heritage preservation platform designed to document, showcase, and preserve Nepal's rich cultural heritage. The platform connects heritage sites, cultural events, artisan marketplaces, and educational content in one centralized location.
+**Parampara** is a comprehensive digital heritage preservation platform designed to document, showcase, and preserve Nepal's rich cultural heritage. The platform connects heritage site### 2. Heritage Timeline Animation
+
+The HeritageTimeline component uses CSS 3D transforms to create a smooth vertical carousel:
+
+```css
+transform: rotateX(angle)deg;
+transition: transform 0.7s ease-in-out;
+```
+
+- **Perspective**: Creates 3D depth effect
+- **TranslateZ**: Positions images in 3D space
+- **BackfaceVisibility**: Hides non-visible sides
+- **Smooth Easing**: ease-in-out for natural motion
+- **Fixed Height**: Prevents layout shift with scrollable content
+
+**Layout Structure:**
+```jsx
+<div style={{ minHeight: '400px' }}>
+  {/* 3D Carousel */}
+  <div className="h-48 md:h-40 overflow-y-auto">
+    {/* Scrollable description */}
+  </div>
+</div>
+```
+
+### 3. Google Maps Embed System
+
+Flexible map integration that handles multiple embed formats:
+
+```javascript
+// Handles both iframe HTML and direct URLs
+const extractMapSrc = (embedLink) => {
+  if (embedLink.startsWith('http')) return embedLink;
+  const srcMatch = embedLink.match(/src="([^"]+)"/);
+  return srcMatch ? srcMatch[1] : null;
+};
+```
+
+**Map Display:**
+- Responsive iframe with 450px height
+- Border-0 for seamless integration
+- Full-width on mobile, half-width on desktop (side-by-side with description)
+- Debug panel shows when embed_link is missing or invalid
+
+### 4. Interactive Province Mapnts, artisan marketplaces, and educational content in one centralized location.
 
 ### Mission
 Preserving Digital Heritage for Future Generations through technology, community engagement, and cultural documentation.
@@ -30,8 +74,9 @@ Preserving Digital Heritage for Future Generations through technology, community
 ### 🏛️ Heritage Site Management
 - **Interactive Province Map**: Explore heritage sites across Nepal's 7 provinces
 - **Detailed Site Information**: Comprehensive data including:
-  - Location coordinates and maps
-  - Historical timelines with 3D image carousel
+  - **Location coordinates and embedded Google Maps**
+  - **Historical timelines with 3D image carousel**
+  - **Interactive quiz for educational engagement**
   - Current condition status
   - Category classification
   - Photo galleries with metadata
@@ -45,6 +90,25 @@ Preserving Digital Heritage for Future Generations through technology, community
   - Timeline-specific images
 - **Touch/Swipe Support**: Mobile-friendly navigation
 - **Responsive Design**: Adapts to all screen sizes
+- **Fixed-Height Layout**: Consistent display with scrollable content
+
+### 🧠 Interactive Heritage Quiz
+- **Dynamic Question Generation**: Auto-generates 5 questions from heritage data
+- **Multiple Question Types**:
+  - Heritage site name and location
+  - Province and district information
+  - Historical timeline events (earliest, phases, dates)
+  - Current condition and category
+- **Progress Tracking**: Visual progress bar and score display
+- **Immediate Feedback**: Shows correct/incorrect answers with explanations
+- **Results Screen**: Pass/fail criteria (60% threshold) with percentage score
+- **Restart Capability**: Take the quiz multiple times
+
+### 🗺️ Google Maps Integration
+- **Embedded Maps**: Google Maps iframe integration for each heritage site
+- **Dynamic Embed Links**: Automatically extracts and displays map from backend data
+- **Fallback Handling**: Debug information for missing or invalid map data
+- **Responsive Maps**: Full-width maps that adapt to screen sizes
 
 ### 📅 Events Management
 - **Upcoming Events**: Track cultural events and festivals
@@ -119,12 +183,12 @@ CodeSeekerz/
 │   │   │   │   ├── EventCard.jsx
 │   │   │   │   └── PhotoSlideshow.jsx
 │   │   │   ├── BlogPostCard.jsx
-│   │   │   ├── Chatbot.jsx
 │   │   │   ├── CreateArea.jsx
 │   │   │   ├── EventCard.jsx
 │   │   │   ├── FeaturedPost.jsx
 │   │   │   ├── Gemini.js
 │   │   │   ├── HeritageTimeline.jsx  # 3D Timeline Component
+│   │   │   ├── HeritageQuiz.jsx      # Interactive Quiz Component
 │   │   │   ├── icons.jsx
 │   │   │   ├── NepalMap.jsx
 │   │   │   └── SubscriptionForm.jsx
@@ -274,20 +338,33 @@ GET /heritage/sites/{id}/
 ```json
 {
   "id": 1,
-  "name": "Parampara",
+  "name": "Boudhanath Stupa",
   "description": "Historical site description...",
+  "category": {
+    "id": 1,
+    "name": "Temple"
+  },
   "category_name": "Temple",
-  "province_name": "Province 1",
+  "province_name": "Bagmati Province",
+  "district": "Kathmandu",
   "latitude": 27.700650,
   "longitude": 85.312300,
+  "embed_link": "<iframe src=\"https://www.google.com/maps/embed?pb=...\"></iframe>",
   "current_condition": "G",
+  "thumbnail": "https://example.com/thumbnail.jpg",
+  "tags": [
+    {
+      "id": 1,
+      "name": "UNESCO World Heritage"
+    }
+  ],
   "images": [
     {
       "id": 1,
       "image": "https://example.com/image.jpg",
       "description": "Image description",
-      "timeline_info": "1850s",
-      "phase": "Construction Phase",
+      "timeline_info": "Construction Period",
+      "phase": "Foundation Phase",
       "date_start": "1850",
       "date_end": "1860"
     }
@@ -335,6 +412,61 @@ GET /marketplace/products/{id}/
 
 ## 🧩 Component Documentation
 
+### HeritageQuiz Component
+
+An interactive educational quiz component that generates dynamic questions from heritage site data.
+
+**Location:** `frontend/src/components/HeritageQuiz.jsx`
+
+**Props:**
+```jsx
+<HeritageQuiz 
+  heritageData={{
+    name: string,
+    district: string,
+    province_name: string,
+    current_condition: string,
+    category: { name: string },
+    images: [
+      {
+        id: number,
+        timeline_info: string,
+        phase: string,
+        date_start: string,
+        date_end: string,
+        description: string
+      }
+    ]
+  }}
+/>
+```
+
+**Features:**
+- Dynamic question generation (max 5 questions per quiz)
+- 9 different question types:
+  - Heritage site name
+  - Location (district)
+  - Province
+  - Earliest timeline event
+  - Timeline phase identification
+  - Timeline event dates
+  - Timeline event descriptions
+  - Current condition
+  - Heritage category
+- Progress tracking with visual progress bar
+- Immediate answer feedback (correct/incorrect)
+- Score tracking and percentage calculation
+- Pass/fail results (60% threshold)
+- Restart quiz functionality
+- Responsive design
+
+**Question Generation:**
+```javascript
+// Questions are randomly generated and shuffled
+// Each quiz shows 5 questions from available question types
+const questions = generateQuestions(); // Returns shuffled questions
+```
+
 ### HeritageTimeline Component
 
 A 3D carousel component that displays historical timeline images with smooth rotation animations.
@@ -375,6 +507,35 @@ A 3D carousel component that displays historical timeline images with smooth rot
 const ROTATION_STEP = 360 / totalImages;
 const SWIPE_THRESHOLD = 50;
 const transitionDuration = '0.7s';
+```
+
+**Fixed-Height Design:**
+- Container: Minimum 400px height
+- Description area: Fixed height with scroll (h-48 on mobile, h-40 on desktop)
+- Title: Line-clamp-2 to prevent overflow
+- Prevents layout shift with variable content lengths
+
+### Google Maps Integration
+
+Dynamic Google Maps embedding for heritage site locations.
+
+**Location:** `frontend/src/pages/HeritageDetails.jsx`
+
+**Features:**
+- Extracts iframe src from backend `embed_link` field
+- Supports both direct URLs and iframe HTML strings
+- Fallback debug panel for missing/invalid map data
+- Responsive map sizing
+- Side-by-side layout with site description
+
+**Map Extraction Function:**
+```javascript
+const extractMapSrc = (embedLink) => {
+  if (!embedLink || embedLink === "0") return null;
+  if (embedLink.startsWith('http')) return embedLink; // Direct URL
+  const srcMatch = embedLink.match(/src="([^"]+)"/); // Extract from iframe
+  return srcMatch ? srcMatch[1] : null;
+};
 ```
 
 ### NepalMap Component
@@ -436,10 +597,41 @@ colors: {
 
 ### Typography
 
+**Primary Fonts:**
+- **Body Text**: Poppins (300, 400, 500, 600, 700)
+- **Headings**: Montserrat (400, 500, 600, 700, 800)
+- **Devanagari Text**: Noto Serif Devanagari (400, 500, 600, 700, 800)
+
+**Implementation:**
 ```css
-/* Font Families */
-font-family: 'Poppins', sans-serif;      /* Body text */
-font-family: 'Montserrat', sans-serif;   /* Headings */
+/* Global Typography - index.css */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;500;600;700;800&display=swap');
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
+```
+
+**Tailwind Configuration:**
+```javascript
+// tailwind.config.js
+theme: {
+  fontFamily: {
+    'sans': ['Poppins', 'sans-serif'],
+    'heading': ['Montserrat', 'sans-serif'],
+  }
+}
+```
+
+**Usage in Components:**
+```jsx
+<h1 className="font-heading">Heading Text</h1>
+<p className="font-sans">Body text</p>
+<span style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>परम्परा</span>
 ```
 
 ### Spacing Scale
@@ -518,7 +710,33 @@ Dependencies and scripts for the frontend application.
 
 ## 🌟 Key Features Explained
 
-### 1. Heritage Timeline Animation
+### 1. Interactive Heritage Quiz System
+
+The HeritageQuiz component provides an engaging educational experience:
+
+**Dynamic Question Generation:**
+```javascript
+// Automatically generates questions from heritage data
+const generateQuestions = () => {
+  // Creates 9 types of questions
+  // Returns shuffled array of 5 questions
+  return questions.sort(() => Math.random() - 0.5).slice(0, 5);
+};
+```
+
+**Question Flow:**
+1. User selects an answer → Highlights selection
+2. Click "Next Question" button → Shows result (correct/incorrect)
+3. After 2 seconds → Automatically advances to next question
+4. Final question → Shows results screen with score
+
+**Scoring System:**
+- Each correct answer = 1 point
+- Pass threshold = 60% (3/5 questions)
+- Visual feedback with color-coded results
+- Option to restart and try again
+
+### 2. Heritage Timeline Animation
 
 The HeritageTimeline component uses CSS 3D transforms to create a smooth vertical carousel:
 
@@ -532,11 +750,27 @@ transition: transform 0.7s ease-in-out;
 - **BackfaceVisibility**: Hides non-visible sides
 - **Smooth Easing**: ease-in-out for natural motion
 
-### 2. Interactive Province Map
+### 4. Interactive Province Map
 
 SVG-based map with clickable provinces that navigate to filtered heritage sites.
 
-### 3. Search & Filter
+### 5. Responsive Typography System
+
+Global font system with three carefully selected typefaces:
+
+```css
+/* Poppins for body text - Clean and readable */
+/* Montserrat for headings - Bold and authoritative */
+/* Noto Serif Devanagari for Nepali text - Cultural authenticity */
+```
+
+**Benefits:**
+- Consistent visual hierarchy across all pages
+- Improved readability on all devices
+- Cultural representation with Devanagari support
+- Professional and modern aesthetic
+
+### 6. Search & Filter
 
 Real-time search functionality across multiple content types:
 - Heritage sites by name/location
@@ -602,6 +836,43 @@ CORS_ALLOWED_ORIGINS = [
 **API Connection**: Check API_BASE_URL in environment variables
 
 **Image Loading**: Verify image paths and CORS settings
+
+**Quiz Not Working**: Ensure buttons have `type="button"` and check console for errors
+
+**Map Not Displaying**: Verify `embed_link` field contains valid Google Maps iframe or URL
+
+---
+
+## 🎯 Recent Updates
+
+### Version 2.0 Features (November 2024)
+
+✨ **Interactive Heritage Quiz**
+- Dynamic question generation from heritage data
+- 9 different question types including timeline-based questions
+- Progress tracking and immediate feedback
+- Pass/fail scoring system with 60% threshold
+- Optimized to 5 questions for better performance
+
+🗺️ **Google Maps Integration**
+- Embedded Google Maps for each heritage site
+- Flexible embed link parsing (iframe or direct URL)
+- Responsive map layout
+- Debug panel for troubleshooting
+
+🎨 **Enhanced Typography**
+- Global font system: Poppins + Montserrat + Noto Serif Devanagari
+- Consistent styling across all components
+- Improved readability and visual hierarchy
+- Cultural authenticity with Devanagari support
+
+🔧 **UI/UX Improvements**
+- Fixed-height timeline section to prevent layout shifts
+- Scrollable descriptions for long content
+- Logo now clickable to navigate home
+- Side-by-side description and map layout
+- Removed chatbot for cleaner interface
+- Fixed blog routing issues
 
 ---
 
