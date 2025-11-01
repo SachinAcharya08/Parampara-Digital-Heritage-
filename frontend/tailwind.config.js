@@ -5,6 +5,10 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    fontFamily: {
+      'sans': ['Poppins', 'sans-serif'],
+      'heading': ['Montserrat', 'sans-serif'],
+    },
     extend: {
       colors: {
         'primary-base': '#4A5A3C',        // --color-primary-base

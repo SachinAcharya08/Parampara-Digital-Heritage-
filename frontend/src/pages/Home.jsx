@@ -361,7 +361,7 @@ const BlogPreview = () => {
                   {blog.excerpt || blog.content?.substring(0, 150) + '...'}
                 </p>
                 <a 
-                  href={`/blogs/${blog.slug || blog.id}`}
+                  href={`/blog`}
                   className="inline-flex items-center gap-1.5 text-accent-terracotta hover:text-feature-red font-medium text-sm mt-auto"
                 >
                   Read More 
@@ -377,7 +377,7 @@ const BlogPreview = () => {
         {!loading && blogs.length > 0 && (
           <div className="text-center mt-8">
             <a
-              href="/blogs"
+              href="/blog"
               className="inline-block px-6 md:px-8 py-2.5 md:py-3 bg-gradient-to-r from-feature-red to-accent-terracotta text-white font-bold rounded-full shadow-xl hover:shadow-2xl transform hover:-translate-y-0.5 transition duration-300 text-sm md:text-base"
             >
               View All Blog Posts

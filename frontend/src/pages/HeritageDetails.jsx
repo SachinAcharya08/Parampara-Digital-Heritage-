@@ -30,6 +30,8 @@ function HeritageDetails() {
         throw new Error(`Failed to fetch data: ${response.statusText}`);
       }
       const data = await response.json();
+      console.log('Heritage Data:', data);
+      console.log('Embed Link:', data.embed_link);
       setHeritageData(data);
     } catch (err) {
       setError(err.message);
@@ -37,6 +39,26 @@ function HeritageDetails() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Function to extract src URL from iframe string
+  const extractMapSrc = (embedLink) => {
+    if (!embedLink || embedLink === "0") {
+      console.log('❌ No valid embed link:', embedLink);
+      return null;
+    }
+    
+    // If it's already a URL, return it
+    if (embedLink.startsWith('http')) {
+      console.log('✅ Direct URL:', embedLink);
+      return embedLink;
+    }
+    
+    // Extract src from iframe tag
+    const srcMatch = embedLink.match(/src="([^"]+)"/);
+    const extractedSrc = srcMatch ? srcMatch[1] : null;
+    console.log('🔍 Extracted src from iframe:', extractedSrc);
+    return extractedSrc;
   };
 
   const getConditionBadge = (condition) => {
@@ -55,10 +77,17 @@ function HeritageDetails() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-soft">
+    <div className="min-h-screen flex flex-col bg-white relative">
       <Navbar />
       
-      <main className="flex-grow container mx-auto px-2 sm:px-3 md:px-4 lg:px-6 xl:px-8 py-8">
+      {/* Overlay to close mobile menu if open */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        style={{ display: 'none' }}
+        onClick={() => {/* This will be handled by navbar */}}
+      />
+      
+      <main className="flex-grow relative z-10">
         {loading && (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-base"></div>
@@ -66,11 +95,11 @@ function HeritageDetails() {
         )}
 
         {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            <p>Error: {error}</p>
+          <div className="bg-red-100 border-2 border-red-400 text-red-700 px-6 py-4 rounded-lg mb-4 mx-4 mt-8 relative z-20">
+            <p className="font-bold text-lg mb-2">Error: {error}</p>
             <button 
               onClick={() => navigate(-1)}
-              className="mt-2 text-sm underline"
+              className="mt-2 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
             >
               Go back
             </button>
@@ -78,204 +107,171 @@ function HeritageDetails() {
         )}
 
         {heritageData && !loading && (
-          <div className="space-y-6">
+          <div className="space-y-0 relative z-20">
             {/* Back Button */}
-            <button
-              onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-primary-base hover:text-accent-gold transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-              Back to Province
-            </button>
+            <div className="px-4 py-4">
+              <button
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 text-white bg-primary-base hover:bg-accent-gold px-4 py-2 rounded-lg transition-colors shadow-md"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Province
+              </button>
+            </div>
 
-            {/* Header Section */}
-            <div className="bg-white shadow-md rounded-lg p-6">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                <div className="flex-grow">
-                  <h1 className="text-3xl font-bold mb-2">{heritageData.name}</h1>
-                  <p className="text-gray-600 mb-2">
-                    <span className="font-medium">Category:</span> {heritageData.category_name}
-                  </p>
-                  <p className="text-gray-600 mb-2">
-                    <span className="font-medium">Province:</span> {heritageData.province_name}
-                  </p>
+            {/* Section 1: Hero Landing Section - Thumbnail with Text Overlay */}
+            <div className="relative w-full h-[60vh] md:h-[70vh] overflow-hidden">
+              {heritageData.thumbnail && typeof heritageData.thumbnail === 'string' ? (
+                <img
+                  src={heritageData.thumbnail.startsWith('http') 
+                    ? heritageData.thumbnail 
+                    : `${API_BASE}${heritageData.thumbnail}`}
+                  alt={heritageData.name}
+                  className="w-full h-full object-cover"
+                  crossOrigin="anonymous"
+                  onError={(e) => {
+                    console.error('❌ Thumbnail image failed to load');
+                    e.target.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+                    fallback.innerHTML = `<span class="text-9xl">🏛️</span>`;
+                    e.target.parentElement.appendChild(fallback);
+                  }}
+                />
+              ) : heritageData.images && heritageData.images.length > 0 ? (
+                <img
+                  src={heritageData.images[0].image.startsWith('http') 
+                    ? heritageData.images[0].image 
+                    : `${API_BASE}${heritageData.images[0].image}`}
+                  alt={heritageData.name}
+                  className="w-full h-full object-cover"
+                  crossOrigin="anonymous"
+                  onError={(e) => {
+                    console.error('❌ Hero image failed to load');
+                    e.target.style.display = 'none';
+                    const fallback = document.createElement('div');
+                    fallback.className = 'w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+                    fallback.innerHTML = `<span class="text-9xl">🏛️</span>`;
+                    e.target.parentElement.appendChild(fallback);
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark">
+                  <span className="text-9xl">🏛️</span>
                 </div>
+              )}
+              
+              {/* Dark Overlay for better text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+              
+              {/* Text Overlay */}
+              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-12 text-white">
+                <div className="max-w-4xl">
+                  <h1 className="text-4xl md:text-6xl font-bold mb-2 drop-shadow-lg font-heading">
+                    {heritageData.name}
+                  </h1>
+                  <p className="text-xl md:text-3xl font-medium mb-4 drop-shadow text-white flex items-center gap-2 font-sans">
+                    <svg className="w-6 h-6 md:w-8 md:h-8" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                    </svg>
+                    {heritageData.district}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 md:gap-4 text-lg md:text-xl font-sans">
+                    <span className="drop-shadow">{heritageData.province_name}</span>
+                  </div>
+                  
+                  {/* Tags */}
+                  {heritageData.tags && heritageData.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-4">
+                      {heritageData.tags.map((tag) => (
+                        <span 
+                          key={tag.id} 
+                          className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium border border-white/30 font-sans"
+                        >
+                          {tag.name}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  
+                  {/* Condition Badge */}
+                  <div className="mt-4">
+                    {getConditionBadge(heritageData.current_condition)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Description & Map Side by Side */}
+            <div className="bg-white p-6 md:p-12">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {/* Left: Description */}
                 <div>
-                  {getConditionBadge(heritageData.current_condition)}
+                  <h2 className="text-3xl font-bold mb-6 text-primary-base font-heading">About This Heritage Site</h2>
+                  <div className="prose prose-lg max-w-none">
+                    <p className="text-gray-700 leading-relaxed text-justify font-sans">
+                      {heritageData.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Left Column - Images */}
-              <div className="lg:col-span-2 space-y-6">
-                {/* Image Gallery */}
-                {heritageData.images && heritageData.images.length > 0 && (
-                  <div className="bg-white shadow-md rounded-lg overflow-hidden">
-                    <div className="relative">
-                      <img
-                        src={heritageData.images[selectedImage].image.startsWith('http') 
-                          ? heritageData.images[selectedImage].image 
-                          : `${API_BASE}${heritageData.images[selectedImage].image}`}
-                        alt={heritageData.name}
-                        className="w-full h-96 object-cover"
-                        crossOrigin="anonymous"
-                        onError={(e) => {
-                          console.error('❌ Main heritage image failed to load');
-                          console.error('Image URL:', heritageData.images[selectedImage].image);
-                          e.target.style.display = 'none';
-                          const fallback = document.createElement('div');
-                          fallback.className = 'w-full h-96 flex flex-col items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
-                          fallback.innerHTML = `
-                            <span class="text-6xl mb-4">🏛️</span>
-                            <span class="text-white text-lg font-medium px-4 text-center">No Image Available</span>
-                          `;
-                          e.target.parentElement.appendChild(fallback);
-                        }}
-                        onLoad={() => {
-                          console.log('✅ Main heritage image loaded successfully');
-                        }}
-                      />
-                      {heritageData.images.length > 1 && (
-                        <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-                          {heritageData.images.map((_, index) => (
-                            <button
-                              key={index}
-                              onClick={() => setSelectedImage(index)}
-                              className={`w-3 h-3 rounded-full transition-all ${
-                                index === selectedImage 
-                                  ? 'bg-white scale-125' 
-                                  : 'bg-white/50 hover:bg-white/75'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                {/* Right: Map */}
+                <div>
+                  {(() => {
+                    const mapSrc = extractMapSrc(heritageData.embed_link);
+                    console.log('🗺️ Final mapSrc:', mapSrc);
                     
-                    {/* Image Thumbnails */}
-                    {heritageData.images.length > 1 && (
-                      <div className="p-4 grid grid-cols-4 md:grid-cols-6 gap-2">
-                        {heritageData.images.map((image, index) => (
-                          <button
-                            key={image.id}
-                            onClick={() => setSelectedImage(index)}
-                            className={`relative overflow-hidden rounded border-2 transition-all ${
-                              index === selectedImage 
-                                ? 'border-primary-base' 
-                                : 'border-transparent hover:border-gray-300'
-                            }`}
-                          >
-                            <img
-                              src={image.image.startsWith('http') 
-                                ? image.image 
-                                : `${API_BASE}${image.image}`}
-                              alt={`${heritageData.name} ${index + 1}`}
-                              className="w-full h-16 object-cover"
-                              crossOrigin="anonymous"
-                              onError={(e) => {
-                                console.error('❌ Thumbnail image failed to load:', image.image);
-                                e.target.style.display = 'none';
-                                const fallback = document.createElement('div');
-                                fallback.className = 'w-full h-16 flex items-center justify-center bg-gray-300';
-                                fallback.innerHTML = `<span class="text-2xl">🏛️</span>`;
-                                e.target.parentElement.appendChild(fallback);
-                              }}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Image Details */}
-                    {heritageData.images[selectedImage]?.description && (
-                      <div className="px-4 pb-4 border-t">
-                        <div className="pt-4 space-y-2">
-                          <p className="text-sm text-gray-700">
-                            <span className="font-medium">Description:</span> {heritageData.images[selectedImage].description}
+                    if (!mapSrc) {
+                      return (
+                        <div className="bg-yellow-50 p-6 border-l-4 border-yellow-400 rounded">
+                          <h2 className="text-lg font-bold mb-2 text-yellow-800 font-heading">🗺️ Map Debug Info</h2>
+                          <p className="text-yellow-700 text-sm mb-2 font-sans">
+                            <strong>Embed Link Raw:</strong> <code className="bg-yellow-100 px-2 py-1 rounded text-xs">{JSON.stringify(heritageData.embed_link)}</code>
                           </p>
-                          {heritageData.images[selectedImage].timeline_info && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Timeline:</span> {heritageData.images[selectedImage].timeline_info}
-                            </p>
-                          )}
-                          {heritageData.images[selectedImage].phase && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Phase:</span> {heritageData.images[selectedImage].phase}
-                            </p>
-                          )}
-                          {heritageData.images[selectedImage].date_start && heritageData.images[selectedImage].date_end && (
-                            <p className="text-sm text-gray-700">
-                              <span className="font-medium">Period:</span> {heritageData.images[selectedImage].date_start} to {heritageData.images[selectedImage].date_end}
-                            </p>
-                          )}
+                          <p className="text-yellow-700 text-sm font-sans">
+                            {!heritageData.embed_link 
+                              ? "❌ No embed_link field in data" 
+                              : heritageData.embed_link === "0" 
+                              ? "❌ embed_link is '0' (default/empty)" 
+                              : "⚠️ Could not extract valid URL from embed_link"}
+                          </p>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <div>
+                        <h2 className="text-3xl font-bold mb-6 text-primary-base flex items-center gap-3 font-heading">
+                          <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
+                          </svg>
+                          Location on Map
+                        </h2>
+                        <div className="rounded-lg overflow-hidden shadow-lg border border-gray-200">
+                          <iframe
+                            src={mapSrc}
+                            width="100%"
+                            height="450"
+                            style={{ border: 0 }}
+                            allowFullScreen=""
+                            referrerPolicy="no-referrer-when-downgrade"
+                            className="w-full"
+                            title={`Map location of ${heritageData.name}`}
+                          ></iframe>
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Right Column - Info & Map */}
-              <div className="space-y-6">
-                {/* Location Details */}
-                <div className="bg-white shadow-md rounded-lg p-6">
-                  <h2 className="text-xl font-semibold mb-4">Location Details</h2>
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-sm text-gray-600 font-medium">Coordinates</p>
-                      <p className="text-gray-800">{heritageData.latitude}, {heritageData.longitude}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 font-medium">Province</p>
-                      <p className="text-gray-800">{heritageData.province_name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600 font-medium">Current Condition</p>
-                      <div className="mt-1">
-                        {getConditionBadge(heritageData.current_condition)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Google Map */}
-                <div className="bg-white shadow-md rounded-lg overflow-hidden">
-                  <div className="p-4 bg-gray-50 border-b">
-                    <h2 className="text-xl font-semibold">Map Location</h2>
-                  </div>
-                  <div className="relative w-full h-80">
-                    <iframe 
-                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.5450735573904!2d85.30966427453554!3d27.70045212579717!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb198a96a1ce13%3A0xfd44672c7fd5f82a!2sDharahara!5e0!3m2!1sen!2snp!4v1762002588922!5m2!1sen!2snp" 
-                      width="100%" 
-                      height="100%" 
-                      style={{ border: 0 }} 
-                      allowFullScreen="" 
-                      loading="lazy" 
-                      referrerPolicy="no-referrer-when-downgrade"
-                    />
-                  </div>
-                  <div className="p-4 bg-gray-50 border-t">
-                    <a
-                      href="https://www.google.com/maps/place/Dharahara/@27.7004521,85.3096643,17z/data=!3m1!4b1!4m6!3m5!1s0x39eb198a96a1ce13:0xfd44672c7fd5f82a!8m2!3d27.7004521!4d85.3122392!16zL20vMDZ5ZnB5?entry=ttu&g_ep=EgoyMDI1MDEyOS4wIKXMDSoASAFQAw%3D%3D"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary-base hover:text-accent-gold text-sm flex items-center gap-1"
-                    >
-                      <span>View in Google Maps</span>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
-                    </a>
-                  </div>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
 
-            {/* Historical Timeline Component - Full Width */}
-            <HeritageTimeline heritageData={heritageData} />
+            {/* Section 3: Historical Timeline */}
+            <div className="bg-gradient-to-b from-gray-50 to-white py-12">
+              <HeritageTimeline heritageData={heritageData} />
+            </div>
           </div>
         )}
       </main>

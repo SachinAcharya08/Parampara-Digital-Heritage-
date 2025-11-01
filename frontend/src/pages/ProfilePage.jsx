@@ -1,172 +1,67 @@
 // src/pages/ProfilePage.jsx
 
-import { Activity, Edit, Map, ShoppingBag, User } from 'lucide-react';
+import { PlusCircle, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
 import { useAuth } from '../contexts/AuthContext';
 
-const emptyProfile = {
-  name: '',
-  username: '',
-  bio: '',
-  joinDate: '',
-  contributionCount: 0,
-  eventCount: 0,
-  marketplaceCount: 0,
-};
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://192.168.31.28:8000';
 
 const ProfilePage = () => {
   const { authFetch, user: authUser } = useAuth();
-  const [profile, setProfile] = useState(emptyProfile);
+  const navigate = useNavigate();
+  const [userPosts, setUserPosts] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState('contributions');
-  const [message, setMessage] = useState(null);
+
+  // Helper to get author name from post
+  const getAuthorName = (post) => {
+    if (post.author_username) return post.author_username;
+    if (post.author_name) return post.author_name;
+    if (post.author) return post.author;
+    if (post.user?.username) return post.user.username;
+    if (post.user?.email) return post.user.email.split('@')[0];
+    if (authUser?.username) return authUser.username;
+    if (authUser?.email) return authUser.email.split('@')[0];
+    return 'Anonymous';
+  };
 
   useEffect(() => {
-    // Load profile on mount
-    const load = async () => {
-      setLoading(true);
-      setMessage(null);
-      const endpoints = ['/users/me/', '/auth/me/', '/profile/'];
-      let fetched = null;
-      for (const ep of endpoints) {
-        try {
-          const res = await authFetch(ep);
-          if (!res.ok) continue;
-          const data = await res.json();
-          // Try common shapes
-          const p = data?.user || data?.data || data;
-          if (p) {
-            fetched = {
-              name: p.name || p.full_name || p.username || authUser?.name || '',
-              username: p.username || p.handle || authUser?.username || '',
-              bio: p.bio || p.about || '',
-              joinDate: p.joined || p.joinDate || '',
-              contributionCount: p.contributions_count || 0,
-              eventCount: p.events_count || 0,
-              marketplaceCount: p.marketplace_count || 0,
-            };
-            break;
-          }
-        } catch (err) {
-          // continue to next endpoint
-          // eslint-disable-next-line no-console
-          console.debug('profile fetch error for', ep, err);
-        }
-      }
-      if (fetched) setProfile((s) => ({ ...s, ...fetched }));
-      setLoading(false);
-    };
-    load();
+    loadUserPosts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startEdit = () => {
-    setEditing(true);
-    setMessage(null);
-  };
-
-  const cancelEdit = () => {
-    setEditing(false);
-    setMessage(null);
-  };
-
-  const saveProfile = async () => {
+  const loadUserPosts = async () => {
     setLoading(true);
-    setMessage(null);
-    const patchBody = {
-      name: profile.name,
-      username: profile.username,
-      bio: profile.bio,
-    };
-    const endpoints = ['/users/me/', '/auth/me/', '/profile/'];
-    let success = false;
-    for (const ep of endpoints) {
-      try {
-        const res = await authFetch(ep, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(patchBody),
-        });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const p = data?.user || data?.data || data || patchBody;
-        // Persist to localStorage so other parts of the app can pick it up on reload
-        try {
-          localStorage.setItem('user', JSON.stringify(p));
-        } catch (e) {
-          // ignore storage errors
-        }
-        setProfile((s) => ({ ...s, ...p }));
-        setMessage({ type: 'success', text: 'Profile updated successfully' });
-        success = true;
-        setEditing(false);
-        break;
-      } catch (err) {
-        // try next endpoint
-        // eslint-disable-next-line no-console
-        console.debug('profile patch error for', ep, err);
-      }
-    }
-    if (!success) {
-      setMessage({ type: 'error', text: 'Failed to update profile. Try again later.' });
-    }
-    setLoading(false);
-  };
-
-  const ContributionsContent = () => (
-    <div className="p-6 bg-white rounded-lg border-t-4 border-feature-red/50 shadow-md">
-      <h3 className="text-xl font-semibold text-primary-base mb-4">Site Contributions</h3>
-      <ul className="list-disc list-inside space-y-2 text-primary-base/80">
-        <li>Added historical context for "Hawa Mahal" (Approved)</li>
-        <li>Uploaded 5 new images for "Qutub Minar" (Pending Review)</li>
-        <li>Submitted new heritage site: "Local Stepwell" (Approved)</li>
-      </ul>
-    </div>
-  );
-
-  const EventsContent = () => (
-    <div className="p-6 bg-white rounded-lg border-t-4 border-accent-terracotta/50 shadow-md">
-      <h3 className="text-xl font-semibold text-primary-base mb-4">Attended Events</h3>
-      <ul className="list-disc list-inside space-y-2 text-primary-base/80">
-        <li>Ancient Pottery Workshop - Oct 2024</li>
-        <li>Local Folk Dance Festival - Nov 2023</li>
-        <li>Heritage Site Clean-up - Dec 2023</li>
-      </ul>
-    </div>
-  );
-
-  const MarketplaceContent = () => (
-    <div className="p-6 bg-white rounded-lg border-t-4 border-accent-gold/50 shadow-md">
-      <h3 className="text-xl font-semibold text-primary-base mb-4">Listed Items</h3>
-      <ul className="list-disc list-inside space-y-2 text-primary-base/80">
-        <li>Hand-woven Silk Scarf (Active)</li>
-        <li>Terracotta Ganesha Idol (Sold)</li>
-      </ul>
-    </div>
-  );
-
-  const renderContent = () => {
-    switch (activeTab) {
-      case 'contributions':
-        return <ContributionsContent />;
-      case 'events':
-        return <EventsContent />;
-      case 'marketplace':
-        return <MarketplaceContent />;
-      default:
-        return <ContributionsContent />;
+    try {
+      const res = await authFetch(`${API_BASE}/blogs/posts/`);
+      if (!res.ok) throw new Error('Failed to fetch posts');
+      const data = await res.json();
+      const posts = data?.results || data?.data || data || [];
+      
+      // Filter posts by current user
+      const currentUserEmail = authUser?.email;
+      const currentUsername = authUser?.username;
+      
+      const myPosts = posts.filter(post => {
+        const postEmail = post.author_email || post.user?.email || post.author;
+        const postUsername = post.author_username || post.user?.username;
+        return postEmail === currentUserEmail || postUsername === currentUsername;
+      });
+      
+      setUserPosts(myPosts);
+      console.log('📝 User posts loaded:', myPosts.length);
+    } catch (error) {
+      console.error('Error loading user posts:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const tabClass = (tabName) =>
-    `py-3 px-6 font-medium border-b-2 transition duration-200 
-     ${activeTab === tabName
-        ? 'border-feature-red text-feature-red font-bold'
-        : 'border-transparent text-primary-base/70 hover:border-accent-gold hover:text-primary-base'
-     }`;
+  const handleCreatePost = () => {
+    navigate('/blogs');
+  };
 
   return (
     <div className="bg-neutral-soft min-h-screen">
@@ -176,132 +71,125 @@ const ProfilePage = () => {
 
         {/* Profile Header Section */}
         <div className="bg-white p-8 rounded-xl shadow-2xl mb-8 border-t-8 border-accent-gold">
-          <div className="flex flex-col md:flex-row items-start md:items-center">
+          <div className="flex flex-col md:flex-row items-center justify-between">
 
-            {/* Profile Picture */}
-            <div className="relative w-28 h-28 flex-shrink-0 mb-4 md:mb-0 md:mr-6">
-              <div className="w-full h-full rounded-full bg-primary-base/10 flex items-center justify-center border-4 border-accent-gold/70">
+            {/* User Info */}
+            <div className="flex items-center space-x-6">
+              <div className="w-24 h-24 rounded-full bg-primary-base/10 flex items-center justify-center border-4 border-accent-gold/70">
                 <User className="w-12 h-12 text-primary-base/50" />
               </div>
-              <button
-                className="absolute bottom-0 right-0 p-2 bg-feature-red text-white rounded-full hover:bg-feature-red/80 transition shadow-lg"
-                aria-label="Edit Profile Picture"
+              
+              <div>
+                <h1 className="text-3xl font-serif font-bold text-primary-base">
+                  {authUser?.username || authUser?.name || 'User'}
+                </h1>
+                <p className="text-accent-terracotta font-medium mt-1">
+                  @{authUser?.username || authUser?.email?.split('@')[0] || 'user'}
+                </p>
+              </div>
+            </div>
+
+            {/* Create Post Button */}
+            <button 
+              onClick={handleCreatePost}
+              className="flex items-center space-x-2 mt-6 md:mt-0 px-6 py-3 bg-feature-red text-white rounded-full hover:bg-feature-red/90 transition shadow-lg"
+            >
+              <PlusCircle className="w-5 h-5" />
+              <span className="font-semibold">Create Post</span>
+            </button>
+          </div>
+        </div>
+
+        {/* User's Blog Posts Section */}
+        <div className="bg-white p-6 rounded-xl shadow-lg">
+          <h2 className="text-2xl font-serif font-bold text-primary-base mb-6 border-b-2 border-accent-gold pb-3">
+            My Blog Posts
+          </h2>
+
+          {loading ? (
+            <div className="text-center py-12">
+              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-feature-red"></div>
+              <p className="mt-4 text-primary-base/70">Loading your posts...</p>
+            </div>
+          ) : userPosts.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-primary-base/70 text-lg mb-4">You haven't posted any blogs yet.</p>
+              <button 
+                onClick={handleCreatePost}
+                className="inline-flex items-center space-x-2 px-6 py-3 bg-primary-base text-white rounded-full hover:bg-primary-base/90 transition"
               >
-                <Edit className="w-4 h-4" />
+                <PlusCircle className="w-5 h-5" />
+                <span>Create Your First Post</span>
               </button>
             </div>
+          ) : (
+            <div className="space-y-6">
+              {userPosts.map((post) => (
+                <article 
+                  key={post.id} 
+                  className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow bg-gradient-to-br from-white to-neutral-soft/30"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-grow">
+                      {/* Post Header */}
+                      <div className="flex items-center space-x-3 mb-3">
+                        <div className="w-10 h-10 rounded-full bg-primary-base/10 flex items-center justify-center">
+                          <User className="w-5 h-5 text-primary-base/50" />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-primary-base">
+                            {getAuthorName(post)}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {new Date(post.created_at || post.date).toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })}
+                          </p>
+                        </div>
+                      </div>
 
-            {/* User Details */}
-            <div className="flex-grow">
-              {!loading ? (
-                <>
-                  <h1 className="text-3xl font-serif font-bold text-primary-base">
-                    {profile.name || authUser?.name || 'Unnamed User'}
-                  </h1>
-                  <p className="text-accent-terracotta font-medium mt-1">
-                    {profile.username || authUser?.username || ''}
-                  </p>
-                  <p className="text-sm text-gray-500 mt-2">{profile.joinDate}</p>
-                  <p className="mt-4 text-primary-base/90 italic max-w-2xl">
-                    "{profile.bio || ''}"
-                  </p>
-                </>
-              ) : (
-                <p>Loading profile...</p>
-              )}
-            </div>
+                      {/* Post Title */}
+                      <h3 className="text-xl font-bold text-primary-base mb-2 hover:text-feature-red transition cursor-pointer">
+                        {post.title}
+                      </h3>
 
-            {/* Edit Profile Button */}
-            <div className="ml-4">
-              <button onClick={startEdit} className="flex items-center space-x-2 mt-4 md:mt-0 px-4 py-2 bg-primary-base text-neutral-soft rounded-full hover:bg-primary-base/80 transition">
-                <Edit className="w-4 h-4" />
-                <span>Edit Profile</span>
-              </button>
+                      {/* Post Content Preview */}
+                      <p className="text-primary-base/80 leading-relaxed line-clamp-3">
+                        {post.body || post.content || 'No content available'}
+                      </p>
+
+                      {/* Category Badge */}
+                      {post.category_name && (
+                        <div className="mt-3">
+                          <span className="inline-block bg-accent-gold/20 text-accent-gold px-3 py-1 rounded-full text-xs font-semibold">
+                            {post.category_name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Post Thumbnail */}
+                    {post.thumbnail && (
+                      <div className="ml-4 flex-shrink-0">
+                        <img
+                          src={post.thumbnail.startsWith('http') ? post.thumbnail : `${API_BASE}${post.thumbnail}`}
+                          alt={post.title}
+                          className="w-32 h-32 object-cover rounded-lg shadow-md"
+                          crossOrigin="anonymous"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
-          </div>
+          )}
         </div>
-
-        {/* User Stats Section */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-          <div className="bg-white p-5 rounded-xl shadow-md flex items-center space-x-4 border-l-4 border-feature-red">
-            <Activity className="w-6 h-6 text-feature-red" />
-            <div>
-              <p className="text-2xl font-bold text-primary-base">{profile.contributionCount}</p>
-              <p className="text-gray-500">Contributions</p>
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-xl shadow-md flex items-center space-x-4 border-l-4 border-accent-terracotta">
-            <Map className="w-6 h-6 text-accent-terracotta" />
-            <div>
-              <p className="text-2xl font-bold text-primary-base">{profile.eventCount}</p>
-              <p className="text-gray-500">Events Attended</p>
-            </div>
-          </div>
-          <div className="bg-white p-5 rounded-xl shadow-md flex items-center space-x-4 border-l-4 border-accent-gold">
-            <ShoppingBag className="w-6 h-6 text-accent-gold" />
-            <div>
-              <p className="text-2xl font-bold text-primary-base">{profile.marketplaceCount}</p>
-              <p className="text-gray-500">Items Listed</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Tab Navigation and Content Section */}
-        <div className="mb-8">
-          <div className="flex border-b border-gray-200">
-            <button
-              className={tabClass('contributions')}
-              onClick={() => setActiveTab('contributions')}
-            >
-              Contributions
-            </button>
-            <button
-              className={tabClass('events')}
-              onClick={() => setActiveTab('events')}
-            >
-              Events
-            </button>
-            <button
-              className={tabClass('marketplace')}
-              onClick={() => setActiveTab('marketplace')}
-            >
-              Marketplace
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Content */}
-        {renderContent()}
-
-        {/* Edit Modal (simple inline) */}
-        {editing && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="bg-white w-full max-w-2xl p-6 rounded-lg shadow-lg">
-              <h3 className="text-xl font-semibold mb-4">Edit Profile</h3>
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Name</label>
-                  <input value={profile.name} onChange={(e) => setProfile(p => ({ ...p, name: e.target.value }))} className="mt-1 block w-full border rounded-md p-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Username</label>
-                  <input value={profile.username} onChange={(e) => setProfile(p => ({ ...p, username: e.target.value }))} className="mt-1 block w-full border rounded-md p-2" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Bio</label>
-                  <textarea value={profile.bio} onChange={(e) => setProfile(p => ({ ...p, bio: e.target.value }))} className="mt-1 block w-full border rounded-md p-2" rows={4} />
-                </div>
-              </div>
-              <div className="mt-4 flex justify-end space-x-2">
-                <button onClick={cancelEdit} className="px-4 py-2 border rounded">Cancel</button>
-                <button onClick={saveProfile} disabled={loading} className="px-4 py-2 bg-primary-base text-white rounded">{loading ? 'Saving...' : 'Save'}</button>
-              </div>
-              {message && (
-                <p className={`mt-3 ${message.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>{message.text}</p>
-              )}
-            </div>
-          </div>
-        )}
 
       </main>
 
