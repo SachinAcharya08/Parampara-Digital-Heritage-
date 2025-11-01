@@ -1,22 +1,17 @@
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-
-// 🏠 Import the pages we created
+import BlogPostCard from './components/BlogPostCard.jsx';
 import Chatbot from './components/Chatbot.jsx';
 import Footer from './components/common/Footer.jsx';
+import CreateArea from './components/CreateArea.jsx';
+import { mockPosts } from './constants.js';
 import AllProvince from './pages/AllProvince.jsx';
+import BlogPage from './pages/BlogPage.jsx';
 import HeritageDetails from './pages/HeritageDetails.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
-// Component imports
-
-import BlogPostCard from './components/BlogPostCard.jsx';
-import CreateArea from './components/CreateArea.jsx';
-
-// Data
-import { mockPosts } from './constants.js';
 
 // 404 Component
 const NotFound = () => (
@@ -64,7 +59,7 @@ const App = () => {
        
 
         <Routes>
-          <Route path="/blog" element={<BlogFeed />} />
+          <Route path="/blog" element={<BlogPage />} />
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
