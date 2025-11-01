@@ -29,7 +29,7 @@ class HeritageSiteNestedSerializer(serializers.ModelSerializer):
         model = HeritageSite
         fields = [
             'id', 'name', 'category_name', 'province_name',
-            'district',
+            'district','embed_link',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]
@@ -88,7 +88,7 @@ class CategorySerializer(serializers.ModelSerializer):
 class HeritageSiteSerializer(serializers.ModelSerializer):
     province = ProvinceSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
-    images = HeritageImageSerializer(many=True, read_only=True)
+    images = serializers.SerializerMethodField()
     province_id = serializers.PrimaryKeyRelatedField(
         queryset=Province.objects.all(), source='province', write_only=True
     )
@@ -96,12 +96,16 @@ class HeritageSiteSerializer(serializers.ModelSerializer):
         queryset=HeritageCategory.objects.all(), source='category', write_only=True
     )
 
+    def get_images(self, obj):
+        images_qs = obj.images.order_by('date_start')
+        return HeritageImageSerializer(images_qs, many=True).data
+
     class Meta:
         model = HeritageSite
         fields = [
             'id', 'name',
             'province', 'province_id',
-            'category', 'category_id',
+            'category', 'category_id','embed_link',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]

@@ -4,6 +4,19 @@ from src.apps.common.models import BaseModel
 from src.apps.heritage.models import HeritageCategory
 
 
+class Tag(BaseModel):
+    """Tag model for categorizing blog posts"""
+    name = models.CharField(max_length=50, unique=True)
+
+    class Meta:
+        verbose_name = "Tag"
+        verbose_name_plural = "Tags"
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class BlogPost(BaseModel):
 
     author = models.ForeignKey(
@@ -22,6 +35,12 @@ class BlogPost(BaseModel):
     content = models.TextField(verbose_name="Blog Content")
     thumbnail = models.ImageField(upload_to='blog_thumbnails/', blank=True, null=True)
     likes_count = models.PositiveIntegerField(default=0, editable=False)
+    tags = models.ManyToManyField(
+        Tag,
+        blank=True,
+        related_name="blog_posts",
+        verbose_name="Tags"
+    )
 
     def __str__(self):
         return f"{self.title} ({self.category.name})"

@@ -12,6 +12,11 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from decouple import config
 from google.oauth2 import id_token as google_id_token
 from google.auth.transport import requests
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from src.apps.common.tasks import send_user_mail
+
 
 from .serializers import (
     UserRegisterSerializer,
@@ -242,3 +247,27 @@ class UserDeleteView(generics.DestroyAPIView):
             return user
         except User.DoesNotExist:
             raise exceptions.NotFound({"error": "User does not exist"})
+
+
+
+class SendMailView(APIView):
+
+    def post(self, request, *args, **kwargs):
+        subject = request.data.get('subject', 'Default Subject')
+        message = request.data.get('message', 'Hello from Django + Celery!')
+        recipients = request.data.get('recipients', ['user@example.com'])
+
+        # Validate recipient list
+        if not isinstance(recipients, list) or not recipients:
+            return Response(
+                {"error": "Recipients must be a non-empty list."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Queue the task
+        send_user_mail.delay(subject, message, recipients)
+
+        return Response(
+            {"status": "Email task has been queued successfully."},
+            status=status.HTTP_202_ACCEPTED
+        )
