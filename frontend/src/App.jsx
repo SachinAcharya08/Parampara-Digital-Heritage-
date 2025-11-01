@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import BlogPostCard from './components/BlogPostCard.jsx';
 import Chatbot from './components/Chatbot.jsx';
-import Footer from './components/common/Footer.jsx';
+
 import CreateArea from './components/CreateArea.jsx';
 import AllProvince from './pages/AllProvince.jsx';
 import BlogPage from './pages/BlogPage.jsx';
@@ -18,6 +18,7 @@ import EventDetailPage from './pages/EventDetailPage';
 
 import Marketplace from './pages/Marketplace.jsx';
 import MarketplaceProduct from './pages/MarketplaceProduct.jsx';
+import EventDetails from './pages/EventDetails.jsx';
 
 
 // Data
@@ -79,12 +80,12 @@ const App = () => {
 
         <Route path="/heritage/:id" element={<HeritageDetails />} />
          <Route path="/events" element={<EventsPage />} />
-        <Route path="/events/:slug" element={<EventDetailPage />} /> 
+        <Route path="/events/:id" element={<EventDetails />} /> 
 
           <Route path="*" element={<NotFound />} />
         </Routes>
 
-        <Footer />
+        
         <Chatbot />
       </div>
     </BrowserRouter>

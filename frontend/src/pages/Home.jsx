@@ -1,6 +1,7 @@
 // src/pages/Home.jsx
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import Footer from '../components/common/Footer'; // Update path based on structure
 import Navbar from '../components/common/Navbar'; // Update path based on structure
 import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
@@ -34,8 +35,8 @@ const Card = ({ children, className = '' }) => (
   </div>
 );
 
-const InteractiveMapSection = () => (
-  <section className="py-16 bg-neutral-soft">
+const InteractiveMapSection = ({ highlight, mapRef }) => (
+  <section ref={mapRef} className={`py-16 bg-neutral-soft ${highlight ? 'ring-4 ring-accent-gold ring-offset-2 duration-500' : ''}`}>
     <div className="max-w-7xl mx-auto px-4">
       <h2 className="text-4xl font-bold text-primary-base mb-4 text-center">
         Explore Heritage Sites Across Nepal
@@ -44,10 +45,8 @@ const InteractiveMapSection = () => (
         Discover Nepal's rich cultural heritage by exploring different provinces. 
         Click on a province to learn more about its historical sites and traditions.
       </p>
-      
       {/* Nepal Map Component */}
       <NepalMap />
-      
       <div className="flex justify-center space-x-4 mt-8">
         {['Events', 'Religious Sites', 'Artisans'].map((tab) => (
           <button 
@@ -174,23 +173,33 @@ const BlogPreview = () => (
 
 // --- Home Page Main Component ---
 const Home = () => {
+  const location = useLocation();
+  const mapRef = useRef(null);
+  const [highlightMap, setHighlightMap] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.scrollToMap) {
+      setHighlightMap(true);
+      setTimeout(() => {
+        if (mapRef.current) {
+          mapRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+      // Remove highlight after 2s
+      setTimeout(() => setHighlightMap(false), 2000);
+    }
+  }, [location.state]);
+
   return (
     <div className="bg-neutral-soft min-h-screen">
-      {/* 1. Navbar */}
       <Navbar />
-      
       <main>
-        {/* 2. Hero Section (Slideshow) */}
         <PhotoSlideshow /> 
-        
-        {/* 3. Main Content Sections */}
-        <InteractiveMapSection />
+        <InteractiveMapSection highlight={highlightMap} mapRef={mapRef} />
         <EventsSection />
         <MarketplacePreview />
         <BlogPreview />
       </main>
-
-      {/* 4. Footer */}
       <Footer />
     </div>
   );

@@ -29,6 +29,7 @@ class HeritageSiteNestedSerializer(serializers.ModelSerializer):
         model = HeritageSite
         fields = [
             'id', 'name', 'category_name', 'province_name',
+            'district',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]
@@ -46,6 +47,7 @@ class MonumentNestedSerializer(serializers.ModelSerializer):
         model = Monument
         fields = [
             'id', 'name', 'category_name', 'province_name',
+            'district',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]

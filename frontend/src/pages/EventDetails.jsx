@@ -1,0 +1,79 @@
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import Navbar from '../components/common/Navbar';
+import Footer from '../components/common/Footer';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
+const EventDetails = () => {
+  const { id } = useParams();
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/events/${id}/`);
+        if (res.status === 404) {
+          setError('Event not found');
+          setEvent(null);
+          return;
+        }
+        if (!res.ok) throw new Error('Failed to fetch event details');
+        const data = await res.json();
+        setEvent(data);
+      } catch (err) {
+        setError(err.message);
+        setEvent(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvent();
+  }, [id]);
+
+  return (
+    <div className="bg-parampara-background min-h-screen">
+      <Navbar />
+      <main className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        {loading && <p>Loading...</p>}
+        {!loading && error && (
+          <p className="text-red-500">{error}</p>
+        )}
+        {!loading && !error && event && (
+          <div className="bg-white rounded-lg shadow p-6">
+            <h1 className="font-serif text-3xl mb-4">{event.title || 'Untitled Event'}</h1>
+            <p className="text-gray-600 mb-2">Date: {event.date || 'N/A'}</p>
+            <p className="text-gray-600 mb-2">Location: {event.location || 'N/A'}</p>
+            <p className="mb-4 text-sm text-gray-700">{event.short_description || 'No short description.'}</p>
+            {event.image ? (
+              <img src={event.image} alt={event.title || 'Event'} className="mb-4 max-w-full h-auto rounded" onError={e => {e.target.onerror=null; e.target.src='https://via.placeholder.com/400x200?text=No+Image';}} />
+            ) : (
+              <img src="https://via.placeholder.com/400x200?text=No+Image" alt="No event image" className="mb-4 max-w-full h-auto rounded" />
+            )}
+            <div className="mb-4">
+              <strong>Description:</strong>
+              <p>{event.description || 'No description.'}</p>
+            </div>
+            <div className="mb-2">
+              <strong>Tags:</strong> {event.tags || 'None'}
+            </div>
+            <div className="mb-2">
+              <strong>Category:</strong> {event.category || 'N/A'}
+            </div>
+            <div className="mb-2">
+              <strong>Created At:</strong> {event.created_at || 'N/A'}
+            </div>
+            <div className="mb-2">
+              <strong>Updated At:</strong> {event.updated_at || 'N/A'}
+            </div>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default EventDetails;

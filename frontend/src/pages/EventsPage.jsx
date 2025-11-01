@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
-import EventCard from '../components/EventCard';
 
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const EventsPage = () => {
-  const [upcomingEvents, setUpcomingEvents] = useState([]);
-  const [nepalEvents, setNepalEvents] = useState([]);
+  const [events, setEvents] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -15,17 +13,10 @@ const EventsPage = () => {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const [upcomingRes, nepalRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/events/?category=upcoming`),
-          fetch(`${API_BASE_URL}/events/?category=nepal`),
-        ]);
-        if (!upcomingRes.ok || !nepalRes.ok) throw new Error('Failed to fetch events');
-        
-        const upcomingData = await upcomingRes.json();
-        const nepalData = await nepalRes.json();
-        
-        setUpcomingEvents(upcomingData.results);
-        setNepalEvents(nepalData.results);
+        const res = await fetch(`${API_BASE_URL}/events/`);
+        if (!res.ok) throw new Error('Failed to fetch events');
+        const data = await res.json();
+        setEvents(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -35,61 +26,40 @@ const EventsPage = () => {
     fetchEvents();
   }, []);
 
-  // Defensive: ensure `nepalEvents` is an array before calling `.filter`.
-  // Also guard against missing `title` or `location` on individual events.
-  const _nepalEvents = Array.isArray(nepalEvents) ? nepalEvents : [];
-  const filteredNepalEvents = _nepalEvents.filter((event = {}) => {
-    const title = (event.title || '').toString().toLowerCase();
-    const location = (event.location || '').toString().toLowerCase();
-    const term = (searchTerm || '').toLowerCase();
+  const filteredEvents = events.filter(event => {
+    const title = (event.title || '').toLowerCase();
+    const location = (event.location || '').toLowerCase();
+    const term = searchTerm.toLowerCase();
     return title.includes(term) || location.includes(term);
   });
 
   return (
     <div className="bg-neutral-soft min-h-screen">
       <Navbar />
-      <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row gap-8">
-
-          {/* Left Column: Upcoming Events */}
-          <aside className="w-full md:w-1/4">
-            <h2 className="font-serif text-3xl mb-6 pb-2 border-b-2 border-parampara-border">
-              Upcoming Events
-            </h2>
-            {loading && <p>Loading...</p>}
-            {error && <p className="text-red-500">Error: {error}</p>}
-            <div className="flex flex-col gap-6">
-              {upcomingEvents.length > 0 ? (
-                upcomingEvents.map(event => <EventCard key={event.id} event={event} />)
-              ) : (
-                !loading && <p>No upcoming events found.</p>
-              )}
-            </div>
-          </aside>
-
-          {/* Right Column: Events of Nepal */}
-          <section className="w-full md:w-3/4">
-            <div className="mb-6">
-              <h1 className="font-serif text-4xl mb-4">Events of Nepal</h1>
-              <input
-                type="text"
-                placeholder="Search events by title or location..."
-                className="w-full p-3 border border-parampara-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-parampara-olive"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            {loading && <p>Loading...</p>}
-            {error && <p className="text-red-500">Error: {error}</p>}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredNepalEvents.length > 0 ? (
-                filteredNepalEvents.map(event => <EventCard key={event.id} event={event} />)
-              ) : (
-                !loading && <p>No events found matching your search.</p>
-              )}
-            </div>
-          </section>
-
+      <main className="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <h1 className="font-serif text-4xl mb-6">Events</h1>
+        <input
+          type="text"
+          placeholder="Search events by title or location..."
+          className="w-full p-3 mb-6 border border-parampara-border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-parampara-olive"
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
+        />
+        {loading && <p>Loading...</p>}
+        {error && <p className="text-red-500">Error: {error}</p>}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredEvents.length > 0 ? (
+            filteredEvents.map(event => (
+              <div key={event.id} className="bg-white rounded-lg shadow p-6 flex flex-col">
+                <h2 className="font-bold text-xl mb-2">{event.title}</h2>
+                <p className="text-gray-600 mb-1">{event.date} | {event.location}</p>
+                <p className="mb-2 text-sm text-gray-700">{event.short_description}</p>
+                <a href={`/events/${event.slug}`} className="mt-auto text-parampara-olive hover:underline">View Details</a>
+              </div>
+            ))
+          ) : (
+            !loading && <p>No events found.</p>
+          )}
         </div>
       </main>
       <Footer />

@@ -83,14 +83,26 @@ const Navbar = () => {
             {/* Desktop Navigation Links */}
             <div className="hidden lg:flex space-x-6">
               {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className="text-primary-base hover:text-accent-terracotta 
-                             transition duration-150 ease-in-out text-sm font-medium py-1"
-                >
-                  {link.name}
-                </Link>
+                link.name === 'Map' ? (
+                  <Link
+                    key={link.name}
+                    to={link.href}
+                    state={{ scrollToMap: true }}
+                    className="text-primary-base hover:text-accent-terracotta 
+                               transition duration-150 ease-in-out text-sm font-medium py-1"
+                  >
+                    {link.name}
+                  </Link>
+                ) : (
+                  <Link
+                    key={link.name}
+                    to={link.href}
+                    className="text-primary-base hover:text-accent-terracotta 
+                               transition duration-150 ease-in-out text-sm font-medium py-1"
+                  >
+                    {link.name}
+                  </Link>
+                )
               ))}
             </div>
 
