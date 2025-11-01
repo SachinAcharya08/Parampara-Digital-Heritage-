@@ -44,18 +44,6 @@ const MapPage = () => {
     <div className="min-h-screen bg-neutral-soft">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary-base to-primary-dark text-white py-12 md:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-4">
-            Heritage Map of Nepal
-          </h1>
-          <p className="text-lg md:text-xl text-stone-200 max-w-3xl mx-auto">
-            Explore Nepal's rich cultural heritage across all seven provinces. 
-            Click on any province to discover its historical treasures.
-          </p>
-        </div>
-      </section>
 
       {/* Interactive Map Section */}
       <section className="py-12 md:py-16 bg-gradient-to-br from-neutral-soft via-white to-neutral-soft relative overflow-hidden">
@@ -85,28 +73,6 @@ const MapPage = () => {
             <NepalMap />
           </div>
 
-          {/* Map Legend */}
-          <div className="mt-8 bg-white rounded-xl shadow-md p-6">
-            <h3 className="text-lg font-semibold text-primary-base mb-4">Map Legend</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-primary-base rounded"></div>
-                <span className="text-sm text-gray-700">Default</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-accent-gold rounded"></div>
-                <span className="text-sm text-gray-700">Hover/Selected</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">🏛️</span>
-                <span className="text-sm text-gray-700">Heritage Sites</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">🎭</span>
-                <span className="text-sm text-gray-700">Cultural Events</span>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

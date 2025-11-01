@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import BlogPostCard from './components/BlogPostCard.jsx';
-import Chatbot from './components/Chatbot.jsx';
 
 import CreateArea from './components/CreateArea.jsx';
 import AllProvince from './pages/AllProvince.jsx';
@@ -86,8 +85,6 @@ const App = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
 
-        
-        <Chatbot />
       </div>
     </BrowserRouter>
   );
