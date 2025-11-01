@@ -57,7 +57,7 @@ function HeritageDetails() {
     <div className="min-h-screen flex flex-col bg-neutral-soft">
       <Navbar />
       
-      <main className="flex-grow container mx-auto px-4 py-8">
+      <main className="flex-grow container mx-auto px-2 sm:px-3 md:px-4 lg:px-6 xl:px-8 py-8">
         {loading && (
           <div className="flex justify-center items-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-base"></div>
@@ -223,37 +223,19 @@ function HeritageDetails() {
                     <h2 className="text-xl font-semibold">Map Location</h2>
                   </div>
                   <div className="relative w-full h-80">
-                    {GOOGLE_MAPS_API_KEY ? (
-                      <iframe
-                        width="100%"
-                        height="100%"
-                        frameBorder="0"
-                        style={{ border: 0 }}
-                        src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_API_KEY}&q=${heritageData.latitude},${heritageData.longitude}&zoom=15`}
-                        allowFullScreen
-                      />
-                    ) : (
-                      // Fallback to Google Maps link if no API key
-                      <div className="h-full flex flex-col items-center justify-center bg-gray-100 p-4">
-                        <svg className="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <p className="text-gray-600 mb-4 text-center">Google Maps API key not configured</p>
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${heritageData.latitude},${heritageData.longitude}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="bg-primary-base text-white px-4 py-2 rounded hover:bg-accent-gold transition-colors"
-                        >
-                          Open in Google Maps
-                        </a>
-                      </div>
-                    )}
+                    <iframe 
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3532.5450735573904!2d85.30966427453554!3d27.70045212579717!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb198a96a1ce13%3A0xfd44672c7fd5f82a!2sDharahara!5e0!3m2!1sen!2snp!4v1762002588922!5m2!1sen!2snp" 
+                      width="100%" 
+                      height="100%" 
+                      style={{ border: 0 }} 
+                      allowFullScreen="" 
+                      loading="lazy" 
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
                   </div>
                   <div className="p-4 bg-gray-50 border-t">
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${heritageData.latitude},${heritageData.longitude}`}
+                      href="https://www.google.com/maps/place/Dharahara/@27.7004521,85.3096643,17z/data=!3m1!4b1!4m6!3m5!1s0x39eb198a96a1ce13:0xfd44672c7fd5f82a!8m2!3d27.7004521!4d85.3122392!16zL20vMDZ5ZnB5?entry=ttu&g_ep=EgoyMDI1MDEyOS4wIKXMDSoASAFQAw%3D%3D"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary-base hover:text-accent-gold text-sm flex items-center gap-1"

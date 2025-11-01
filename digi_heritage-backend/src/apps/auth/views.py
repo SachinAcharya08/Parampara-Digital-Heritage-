@@ -171,7 +171,7 @@ class UserRetrieveView(generics.RetrieveAPIView):
 
 
 class UserDetailsView(generics.RetrieveAPIView):
-    serializer_class = UserSerializer
+    serializer_class = UserDetailSerializer
     permission_classes = [IsAuthenticated]
 
     def get_object(self):
