@@ -4,7 +4,6 @@ import BlogPostCard from './components/BlogPostCard.jsx';
 import Chatbot from './components/Chatbot.jsx';
 import Footer from './components/common/Footer.jsx';
 import CreateArea from './components/CreateArea.jsx';
-import { mockPosts } from './constants.js';
 import AllProvince from './pages/AllProvince.jsx';
 import BlogPage from './pages/BlogPage.jsx';
 import HeritageDetails from './pages/HeritageDetails.jsx';
