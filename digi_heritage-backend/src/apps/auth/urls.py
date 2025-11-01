@@ -11,7 +11,8 @@ from .views import (
     UserUpdateView,
     UserChangePasswordView,
     UserDeleteView,
-    GoogleAuthView
+    GoogleAuthView,
+    SendMailView
 )
 
 urlpatterns = [
@@ -37,4 +38,5 @@ urlpatterns = [
         UserDeleteView.as_view(),
         name="user-delete-api",
     ),
+    path('send-email/', SendMailView.as_view(), name='send-email'),
 ]
