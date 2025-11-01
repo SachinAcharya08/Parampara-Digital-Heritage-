@@ -1,10 +1,13 @@
 // src/pages/Home.jsx
 
+import { useEffect, useState } from 'react';
 import Footer from '../components/common/Footer'; // Update path based on structure
 import Navbar from '../components/common/Navbar'; // Update path based on structure
 import PhotoSlideshow from '../components/common/PhotoSlideshow'; // New import
 import NepalMap from '../components/NepalMap'; // Nepal Map import
 import '../styles/index.css';
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 // --- Placeholder Data & Components (Reused from initial plan) ---
 const eventData = [
   { title: 'Ancient Pottery Workshop', date: 'Oct 28', desc: 'Learn traditional techniques.' },
@@ -82,32 +85,66 @@ const EventsSection = () => (
   </section>
 );
 
-const MarketplacePreview = () => (
-  <section className="py-16 bg-neutral-soft">
-    <div className="max-w-7xl mx-auto px-4 text-center">
-      <h2 className="text-3xl font-bold text-primary-base mb-8">
-        Support Local Artisans
-      </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        {productData.map((product, index) => (
-          <Card key={index} className="text-left border-l-4 border-accent-gold">
-            <div className="h-40 bg-gray-300 rounded-lg mb-4 flex items-center justify-center">
-              <span className="text-gray-500">{product.img}</span>
-            </div>
-            <h3 className="text-lg font-semibold text-primary-base">{product.name}</h3>
-            <p className="text-accent-gold font-bold mt-1">{product.price}</p>
-          </Card>
-        ))}
+const MarketplacePreview = () => {
+  const [products, setProducts] = useState(productData);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchFeatured = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_BASE}/marketplace/products/`);
+        if (!res.ok) throw new Error(`Failed to fetch products (${res.status})`);
+        const data = await res.json();
+        // filter featured
+        const featured = (data || []).filter((p) => p.is_featured).slice(0, 3);
+        if (mounted) setProducts(featured.length ? featured : productData);
+      } catch (err) {
+        if (mounted) setError(err.message || 'Error fetching featured products');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    fetchFeatured();
+    return () => { mounted = false };
+  }, []);
+
+  return (
+    <section className="py-16 bg-neutral-soft">
+      <div className="max-w-7xl mx-auto px-4 text-center">
+        <h2 className="text-3xl font-bold text-primary-base mb-8">Support Local Artisans</h2>
+
+        {loading && <p className="text-gray-600 mb-4">Loading featured products...</p>}
+        {error && <p className="text-red-600 mb-4">{error}</p>}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          {products.map((product, index) => (
+            <Card key={product.id || index} className="text-left border-l-4 border-accent-gold">
+              <div className="h-40 bg-gray-300 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+                {product.images && product.images.length > 0 ? (
+                  <img src={product.images[0]} alt={product.title || product.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-gray-500">{product.img || 'No image'}</span>
+                )}
+              </div>
+              <h3 className="text-lg font-semibold text-primary-base">{product.title || product.name}</h3>
+              {product.price && <p className="text-accent-gold font-bold mt-1">{product.price} {product.currency || ''}</p>}
+            </Card>
+          ))}
+        </div>
+
+        <a
+          href="/marketplace"
+          className="inline-block px-8 py-3 bg-accent-gold text-white font-semibold rounded-full shadow-lg hover:bg-accent-terracotta transition duration-300"
+        >
+          View Marketplace
+        </a>
       </div>
-      <a 
-        href="/marketplace"
-        className="inline-block px-8 py-3 bg-accent-gold text-white font-semibold rounded-full shadow-lg hover:bg-accent-terracotta transition duration-300"
-      >
-        View Marketplace
-      </a>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const BlogPreview = () => (
   <section className="py-16">

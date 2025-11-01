@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'src.apps.common',
     "src.apps.marketplace",
     "src.apps.blogs",
+    "src.apps.event",
 
     'django.contrib.sites', 
     'allauth',

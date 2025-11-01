@@ -16,6 +16,7 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=10, default="NPR")
     is_featured = models.BooleanField(default=False)
+    contact_number = models.CharField(max_length=15, verbose_name="Contact Number")
     
     # Metadata
     dimensions = models.CharField(max_length=100, blank=True, null=True)
