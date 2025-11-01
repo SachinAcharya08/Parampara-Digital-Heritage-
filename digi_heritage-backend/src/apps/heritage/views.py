@@ -140,7 +140,7 @@ class HeritageSequenceListView(generics.ListAPIView):
         'heritage_site__images', 'monument__images'
     ).all()
     serializer_class = HeritageSequenceSerializer
-    filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
+    # filter_backends = [DjangoFilterBackend, OrderingFilter, SearchFilter]
     filterset_class = HeritageSequenceFilter
     search_fields = ['title', 'details']
     ordering_fields = ['date_start', 'date_end', 'title']
