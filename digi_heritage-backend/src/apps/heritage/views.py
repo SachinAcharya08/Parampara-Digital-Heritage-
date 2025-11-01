@@ -1,4 +1,5 @@
 from rest_framework import generics
+from django.db.models import Min, Max
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import OrderingFilter, SearchFilter
 from .models import (
@@ -71,6 +72,7 @@ class CategoryDetailView(generics.RetrieveAPIView):
 # HeritageSite Views
 # -----------------------------
 class HeritageSiteListView(generics.ListAPIView):
+    # annotate sites with earliest and latest related image dates so clients can order by timeline
     queryset = HeritageSite.objects.select_related(
         'province', 'category'
     ).prefetch_related(
@@ -80,7 +82,17 @@ class HeritageSiteListView(generics.ListAPIView):
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = HeritageSiteFilter
     search_fields = ['name', 'description']
-    ordering_fields = ['name', 'province__name', 'category__name']
+    # allow ordering by the earliest or latest related image date
+    ordering_fields = ['name', 'province__name', 'category__name', 'earliest_image_date', 'latest_image_date']
+
+    def get_queryset(self):
+        qs = HeritageSite.objects.select_related('province', 'category').prefetch_related('images', 'sequences')
+        # annotate with min/max of related image dates (date_start)
+        qs = qs.annotate(
+            earliest_image_date=Min('images__date_start'),
+            latest_image_date=Max('images__date_end')
+        )
+        return qs
 
 
 class HeritageSiteDetailView(generics.RetrieveAPIView):
