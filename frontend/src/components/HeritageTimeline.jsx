@@ -155,7 +155,7 @@ function HeritageTimeline({ heritageData }) {
                 isTransitioning ? 'opacity-0 translate-y-3 duration-200' : 'opacity-100 translate-y-0 duration-500'
               }`}
               style={{
-                minHeight: '300px'
+                minHeight: '400px'
               }}
             >
               <div className="inline-block mb-3">
@@ -164,13 +164,13 @@ function HeritageTimeline({ heritageData }) {
                 </span>
               </div>
               
-              <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-base mb-4 uppercase leading-tight">
+              <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-base mb-4 uppercase leading-tight line-clamp-2">
                 {activeImage?.phase || heritageData.name}
               </h3>
               
               {activeImage?.timeline_info && (
                 <p className="text-lg md:text-xl text-accent-gold font-semibold mb-3">
-                  📅 {activeImage.timeline_info}
+                  📅 {activeImage.timeline_info} A.D.
                 </p>
               )}
               
@@ -180,9 +180,11 @@ function HeritageTimeline({ heritageData }) {
                 </p>
               )}
               
-              <p className="text-sm md:text-base text-gray-700 leading-relaxed mb-4">
-                {activeImage?.description || heritageData.description || 'No description available for this timeline period.'}
-              </p>
+              <div className="h-48 md:h-40 overflow-y-auto">
+                <p className="text-sm md:text-base text-gray-700 leading-relaxed mb-4">
+                  {activeImage?.description || heritageData.description || 'No description available for this timeline period.'}
+                </p>
+              </div>
 
               {/* Image Counter */}
               <div className="mt-6 flex items-center gap-2">
