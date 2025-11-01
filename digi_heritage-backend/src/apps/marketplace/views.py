@@ -19,9 +19,9 @@ class ProductListCreateView(generics.ListAPIView):
         return queryset
 
 
-# class ProductDetailView(generics.RetrieveUpdateDestroyAPIView):
-#     """Retrieve, update or delete a single product by id."""
-#     queryset = Product.objects.all().prefetch_related('images', 'tags')
-#     serializer_class = ProductSerializer
-#     permission_classes = [IsAdminUserOrReadOnly]
-#     lookup_field = 'id'
+class ProductDetailView(generics.RetrieveDestroyAPIView):
+    """Retrieve, update or delete a single product by id."""
+    queryset = Product.objects.all().prefetch_related('images', 'tags')
+    serializer_class = ProductSerializer
+    # permission_classes = [IsAdminUserOrReadOnly]
+    lookup_field = 'id'

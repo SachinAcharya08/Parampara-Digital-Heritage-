@@ -270,20 +270,6 @@ function HeritageDetails() {
                     </a>
                   </div>
                 </div>
-
-                {/* Additional Info */}
-                {heritageData.id && (
-                  <div className="bg-white shadow-md rounded-lg p-6">
-                    <h2 className="text-xl font-semibold mb-4">Additional Information</h2>
-                    <div className="space-y-2 text-sm">
-                      <p className="text-gray-600">
-                        <span className="font-medium">Heritage ID:</span>
-                        <br />
-                        <span className="text-xs text-gray-500 break-all">{heritageData.id}</span>
-                      </p>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           </div>

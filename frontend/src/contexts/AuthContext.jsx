@@ -117,30 +117,25 @@ export const AuthProvider = ({ children }) => {
       if (maybeToken) {
         saveToken(maybeToken);
 
-        // Try to fetch the real user profile using the obtained token.
-        // Try several common endpoints until one succeeds.
-        const profileEndpoints = ['/auth/me/', '/users/me/', '/auth/user/', '/profile/'];
-        for (const ep of profileEndpoints) {
-          try {
-            const profileUrl = apiUrl(ep);
-            const profileRes = await fetch(profileUrl, {
-              method: 'GET',
-              headers: { Authorization: `Bearer ${maybeToken}`, 'Content-Type': 'application/json' },
-            });
-            if (!profileRes.ok) {
-              console.debug('[Auth] profile fetch failed for', ep, 'status', profileRes.status);
-              continue;
-            }
+        // Fetch the user profile using the obtained token
+        try {
+          const profileUrl = apiUrl('/auth/details/');
+          const profileRes = await fetch(profileUrl, {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${maybeToken}`, 'Content-Type': 'application/json' },
+          });
+          if (profileRes.ok) {
             const profileJson = await profileRes.json();
             const realUser = profileJson?.user || profileJson?.data?.user || profileJson || null;
             if (realUser) {
               fetchedProfile = realUser;
-              console.debug('[Auth] fetched profile from', ep, fetchedProfile);
-              break;
+              console.debug('[Auth] fetched profile from /auth/details/', fetchedProfile);
             }
-          } catch (err) {
-            console.debug('[Auth] profile fetch error for', ep, err);
+          } else {
+            console.debug('[Auth] profile fetch failed, status', profileRes.status);
           }
+        } catch (err) {
+          console.debug('[Auth] profile fetch error', err);
         }
       }
 

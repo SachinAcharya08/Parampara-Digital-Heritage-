@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-
-// 🏠 Import the pages we created
+import BlogPostCard from './components/BlogPostCard.jsx';
 import Chatbot from './components/Chatbot.jsx';
 import Footer from './components/common/Footer.jsx';
+import CreateArea from './components/CreateArea.jsx';
 import AllProvince from './pages/AllProvince.jsx';
+import BlogPage from './pages/BlogPage.jsx';
 import HeritageDetails from './pages/HeritageDetails.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -15,11 +16,11 @@ import EventDetailPage from './pages/EventDetailPage';
 
 // Component imports
 
-import BlogPostCard from './components/BlogPostCard.jsx';
-import CreateArea from './components/CreateArea.jsx';
+import Marketplace from './pages/Marketplace.jsx';
+import MarketplaceProduct from './pages/MarketplaceProduct.jsx';
+
 
 // Data
-import { mockPosts } from './constants.js';
 
 // 404 Component
 const NotFound = () => (
@@ -67,12 +68,15 @@ const App = () => {
        
 
         <Routes>
-          <Route path="/blog" element={<BlogFeed />} />
+          <Route path="/blog" element={<BlogPage />} />
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/product/:id" element={<MarketplaceProduct />} />
         <Route path="/all-province" element={<AllProvince />} />
+
         <Route path="/heritage/:id" element={<HeritageDetails />} />
          <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} /> 

@@ -3,6 +3,8 @@ from django.utils.crypto import get_random_string
 from django.contrib.auth import get_user_model
 from rest_framework import generics, status, exceptions
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -30,6 +32,7 @@ User = get_user_model()
 # ================= Google Authentication =================
 class GoogleAuthView(APIView):
 
+    @extend_schema(responses=OpenApiTypes.OBJECT)
     def post(self, request):
         id_token_from_frontend = request.data.get("id_token")
         if not id_token_from_frontend:

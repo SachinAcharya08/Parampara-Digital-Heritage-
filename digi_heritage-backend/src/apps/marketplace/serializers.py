@@ -1,6 +1,8 @@
 # src/apps/marketplace/serializers.py
 from rest_framework import serializers
 from .models import Product, ProductImage, Tag
+from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.types import OpenApiTypes
 
 class ProductSerializer(serializers.ModelSerializer):
     tags = serializers.SlugRelatedField(
@@ -14,7 +16,7 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'title', 'slug', 'short_description', 'description', 
-            'price', 'currency', 'images', 'tags', 'is_featured', 
+            'price', 'currency','contact_number', 'images', 'tags', 'is_featured', 
             'created_at', 'dimensions', 'material', 'origin_community'
         ]
         read_only_fields = ['slug', 'created_at']
