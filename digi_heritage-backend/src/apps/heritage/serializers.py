@@ -1,11 +1,21 @@
 from rest_framework import serializers
 from .models import (
     Province, HeritageCategory, HeritageSite, Monument,
-    HeritageImage, HeritageSequence
+    HeritageImage, HeritageSequence, Tag
 )
 
+
 # -----------------------------
-# Image Serializer (works for both Heritage Sites & Monuments)
+# Tag Serializer
+# -----------------------------
+class TagSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tag
+        fields = ['id', 'name', 'slug']
+
+
+# -----------------------------
+# Image Serializer
 # -----------------------------
 class HeritageImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,15 +34,22 @@ class HeritageSiteNestedSerializer(serializers.ModelSerializer):
     images = HeritageImageSerializer(many=True, read_only=True)
     category_name = serializers.CharField(source='category.name', read_only=True)
     province_name = serializers.CharField(source='province.name', read_only=True)
+    tags = TagSerializer(many=True, read_only=True)
+    thumbnail = serializers.SerializerMethodField()
 
     class Meta:
         model = HeritageSite
         fields = [
             'id', 'name', 'category_name', 'province_name',
-            'district','embed_link',
-            'description', 'latitude', 'longitude',
-            'current_condition', 'images'
+            'district', 'embed_link', 'description',
+            'latitude', 'longitude', 'current_condition',
+            'images', 'tags', 'thumbnail'
         ]
+
+    def get_thumbnail(self, obj):
+        if obj.thumbnail:
+            return obj.thumbnail
+        return None
 
 
 # -----------------------------
@@ -42,15 +59,22 @@ class MonumentNestedSerializer(serializers.ModelSerializer):
     images = HeritageImageSerializer(many=True, read_only=True)
     category_name = serializers.CharField(source='category.name', read_only=True)
     province_name = serializers.CharField(source='province.name', read_only=True)
+    tags = TagSerializer(many=True, read_only=True)
+    thumbnail = serializers.SerializerMethodField()
 
     class Meta:
         model = Monument
         fields = [
             'id', 'name', 'category_name', 'province_name',
-            'district',
-            'description', 'latitude', 'longitude',
-            'current_condition', 'images'
+            'district', 'description',
+            'latitude', 'longitude', 'current_condition',
+            'images', 'tags', 'thumbnail'
         ]
+
+    def get_thumbnail(self, obj):
+        if obj.thumbnail:
+            return obj.thumbnail
+        return None
 
 
 # -----------------------------
@@ -70,9 +94,10 @@ class ProvinceSerializer(serializers.ModelSerializer):
 # -----------------------------
 class CategoryDetailSerializers(serializers.ModelSerializer):
     class Meta:
-        model=HeritageCategory
-        fields='__all__'
-        
+        model = HeritageCategory
+        fields = '__all__'
+
+
 class CategorySerializer(serializers.ModelSerializer):
     sites = HeritageSiteNestedSerializer(many=True, read_only=True)
     monuments = MonumentNestedSerializer(many=True, read_only=True)
@@ -89,26 +114,53 @@ class HeritageSiteSerializer(serializers.ModelSerializer):
     province = ProvinceSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
     images = serializers.SerializerMethodField()
+    tags = TagSerializer(many=True, read_only=True)
+    tag_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Tag.objects.all(), many=True, write_only=True, required=False, source='tags'
+    )
     province_id = serializers.PrimaryKeyRelatedField(
         queryset=Province.objects.all(), source='province', write_only=True
     )
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=HeritageCategory.objects.all(), source='category', write_only=True
     )
+    thumbnail = serializers.SerializerMethodField()
 
     def get_images(self, obj):
         images_qs = obj.images.order_by('date_start')
         return HeritageImageSerializer(images_qs, many=True).data
+
+    def get_thumbnail(self, obj):
+        if obj.thumbnail:
+            return obj.thumbnail
+        return None
 
     class Meta:
         model = HeritageSite
         fields = [
             'id', 'name',
             'province', 'province_id',
-            'category', 'category_id','embed_link',
+            'category', 'category_id', 'embed_link',
             'description', 'latitude', 'longitude',
-            'current_condition', 'images'
+            'current_condition', 'images',
+            'tags', 'tag_ids', 'thumbnail'
         ]
+
+    def create(self, validated_data):
+        tags = validated_data.pop('tags', [])
+        site = HeritageSite.objects.create(**validated_data)
+        if tags:
+            site.tags.set(tags)
+        return site
+
+    def update(self, instance, validated_data):
+        tags = validated_data.pop('tags', None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        if tags is not None:
+            instance.tags.set(tags)
+        return instance
 
 
 # -----------------------------
@@ -118,12 +170,22 @@ class MonumentSerializer(serializers.ModelSerializer):
     province = ProvinceSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
     images = HeritageImageSerializer(many=True, read_only=True)
+    tags = TagSerializer(many=True, read_only=True)
+    tag_ids = serializers.PrimaryKeyRelatedField(
+        queryset=Tag.objects.all(), many=True, write_only=True, required=False, source='tags'
+    )
     province_id = serializers.PrimaryKeyRelatedField(
         queryset=Province.objects.all(), source='province', write_only=True
     )
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=HeritageCategory.objects.all(), source='category', write_only=True
     )
+    thumbnail = serializers.SerializerMethodField()
+
+    def get_thumbnail(self, obj):
+        if obj.thumbnail:
+            return obj.thumbnail
+        return None
 
     class Meta:
         model = Monument
@@ -132,8 +194,25 @@ class MonumentSerializer(serializers.ModelSerializer):
             'province', 'province_id',
             'category', 'category_id',
             'description', 'latitude', 'longitude',
-            'current_condition', 'images'
+            'current_condition', 'images',
+            'tags', 'tag_ids', 'thumbnail'
         ]
+
+    def create(self, validated_data):
+        tags = validated_data.pop('tags', [])
+        monument = Monument.objects.create(**validated_data)
+        if tags:
+            monument.tags.set(tags)
+        return monument
+
+    def update(self, instance, validated_data):
+        tags = validated_data.pop('tags', None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        if tags is not None:
+            instance.tags.set(tags)
+        return instance
 
 
 # -----------------------------
