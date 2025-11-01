@@ -41,6 +41,7 @@ function HeritageDetails() {
 
   const getConditionBadge = (condition) => {
     const conditionMap = {
+      'E': { label: 'Excellent', color: 'bg-blue-100 text-blue-800' },
       'G': { label: 'Good', color: 'bg-green-100 text-green-800' },
       'F': { label: 'Fair', color: 'bg-yellow-100 text-yellow-800' },
       'P': { label: 'Poor', color: 'bg-red-100 text-red-800' }
@@ -115,11 +116,26 @@ function HeritageDetails() {
                   <div className="bg-white shadow-md rounded-lg overflow-hidden">
                     <div className="relative">
                       <img
-                        src={heritageData.images[selectedImage].image}
+                        src={heritageData.images[selectedImage].image.startsWith('http') 
+                          ? heritageData.images[selectedImage].image 
+                          : `${API_BASE}${heritageData.images[selectedImage].image}`}
                         alt={heritageData.name}
                         className="w-full h-96 object-cover"
+                        crossOrigin="anonymous"
                         onError={(e) => {
-                          e.target.src = 'https://via.placeholder.com/800x600?text=No+Image';
+                          console.error('❌ Main heritage image failed to load');
+                          console.error('Image URL:', heritageData.images[selectedImage].image);
+                          e.target.style.display = 'none';
+                          const fallback = document.createElement('div');
+                          fallback.className = 'w-full h-96 flex flex-col items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+                          fallback.innerHTML = `
+                            <span class="text-6xl mb-4">🏛️</span>
+                            <span class="text-white text-lg font-medium px-4 text-center">No Image Available</span>
+                          `;
+                          e.target.parentElement.appendChild(fallback);
+                        }}
+                        onLoad={() => {
+                          console.log('✅ Main heritage image loaded successfully');
                         }}
                       />
                       {heritageData.images.length > 1 && (
@@ -153,11 +169,19 @@ function HeritageDetails() {
                             }`}
                           >
                             <img
-                              src={image.image}
+                              src={image.image.startsWith('http') 
+                                ? image.image 
+                                : `${API_BASE}${image.image}`}
                               alt={`${heritageData.name} ${index + 1}`}
                               className="w-full h-16 object-cover"
+                              crossOrigin="anonymous"
                               onError={(e) => {
-                                e.target.src = 'https://via.placeholder.com/150?text=No+Image';
+                                console.error('❌ Thumbnail image failed to load:', image.image);
+                                e.target.style.display = 'none';
+                                const fallback = document.createElement('div');
+                                fallback.className = 'w-full h-16 flex items-center justify-center bg-gray-300';
+                                fallback.innerHTML = `<span class="text-2xl">🏛️</span>`;
+                                e.target.parentElement.appendChild(fallback);
                               }}
                             />
                           </button>

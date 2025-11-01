@@ -1,6 +1,8 @@
 import PropTypes from 'prop-types';
 import { useEffect, useState } from 'react';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+
 function HeritageTimeline({ heritageData }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStartY, setTouchStartY] = useState(0);
@@ -122,11 +124,21 @@ function HeritageTimeline({ heritageData }) {
                         }}
                       >
                         <img
-                          src={image.image}
+                          src={image.image.startsWith('http') 
+                            ? image.image 
+                            : `${API_BASE}${image.image}`}
                           alt={image.description || `${heritageData.name} - Image ${index + 1}`}
                           className="w-full h-full object-cover pointer-events-none"
                           onError={(e) => {
-                            e.target.src = 'https://via.placeholder.com/260?text=Heritage+Image';
+                            console.error('❌ Timeline image failed to load:', image.image);
+                            e.target.style.display = 'none';
+                            const fallback = document.createElement('div');
+                            fallback.className = 'w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-700 to-gray-900';
+                            fallback.innerHTML = `<span class="text-6xl">🏛️</span>`;
+                            e.target.parentElement.appendChild(fallback);
+                          }}
+                          onLoad={() => {
+                            console.log('✅ Timeline image loaded for:', image.phase || image.timeline_info);
                           }}
                           draggable="false"
                         />
