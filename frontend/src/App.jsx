@@ -14,6 +14,9 @@ import Signup from './pages/Signup.jsx';
 
 import BlogPostCard from './components/BlogPostCard.jsx';
 import CreateArea from './components/CreateArea.jsx';
+import Marketplace from './pages/Marketplace.jsx';
+import MarketplaceProduct from './pages/MarketplaceProduct.jsx';
+
 
 // Data
 import { mockPosts } from './constants.js';
@@ -69,7 +72,10 @@ const App = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/marketplace/product/:id" element={<MarketplaceProduct />} />
         <Route path="/all-province" element={<AllProvince />} />
+
         <Route path="/heritage/:id" element={<HeritageDetails />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
