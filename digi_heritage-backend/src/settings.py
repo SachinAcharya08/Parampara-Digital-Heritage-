@@ -36,8 +36,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "django_filters",
     "drf_standardized_errors",
-    "rest_framework_simplejwt.token_blacklist",
-    "rest_framework.authtoken",
+    # "rest_framework_simplejwt.token_blacklist",
+    # "rest_framework.authtoken",
     "drf_spectacular",
     'corsheaders',
 
@@ -49,10 +49,10 @@ INSTALLED_APPS = [
     "src.apps.blogs",
     "src.apps.event",
 
-    'django.contrib.sites', 
+    # 'django.contrib.sites', 
     'allauth',
     'allauth.account',
-    'allauth.socialaccount',
+    # 'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
 
 
