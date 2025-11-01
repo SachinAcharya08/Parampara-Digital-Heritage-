@@ -6,10 +6,12 @@ class HeritageSiteFilter(django_filters.FilterSet):
     to_date = django_filters.DateFilter(field_name='sequences__date_end', lookup_expr='lte')
     province = django_filters.CharFilter(field_name='province__name', lookup_expr='icontains')
     category = django_filters.CharFilter(field_name='category__name', lookup_expr='icontains')
+    district = django_filters.CharFilter(field_name='district', lookup_expr='icontains')
+    tags = django_filters.CharFilter(field_name='tags', lookup_expr='icontains')
 
     class Meta:
         model = HeritageSite
-        fields = ['province', 'category', 'from_date', 'to_date']
+        fields = ['province', 'category', 'district', 'tags', 'from_date', 'to_date']
 
 
 class HeritageSequenceFilter(django_filters.FilterSet):

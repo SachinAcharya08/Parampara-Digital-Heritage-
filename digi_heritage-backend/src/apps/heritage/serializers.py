@@ -88,13 +88,17 @@ class CategorySerializer(serializers.ModelSerializer):
 class HeritageSiteSerializer(serializers.ModelSerializer):
     province = ProvinceSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
-    images = HeritageImageSerializer(many=True, read_only=True)
+    images = serializers.SerializerMethodField()
     province_id = serializers.PrimaryKeyRelatedField(
         queryset=Province.objects.all(), source='province', write_only=True
     )
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=HeritageCategory.objects.all(), source='category', write_only=True
     )
+
+    def get_images(self, obj):
+        images_qs = obj.images.order_by('date_start')
+        return HeritageImageSerializer(images_qs, many=True).data
 
     class Meta:
         model = HeritageSite

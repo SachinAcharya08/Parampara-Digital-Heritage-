@@ -4,6 +4,8 @@ from django.conf import settings
 
 @shared_task
 def send_user_mail(subject,recipients,message):
+    if isinstance(recipients, str):
+        recipients = [recipients]
     mail = EmailMessage(
         subject=subject,
         body=message,
