@@ -301,11 +301,11 @@ ACCOUNT_AUTHENTICATION_METHOD = 'email'
 
 JAZZMIN_SETTINGS = {
     "site_title": "Digital Heritage and Reservation Admin",
-    "site_header": "MyProject Dashboard",
+    "site_header": "Parampara Dashboard",
     # "site_logo": "https://i.pravatar.cc/150?img=3", 
-    "site_brand": "MyProject",
-    "welcome_sign": "Welcome to MyProject Management",
-    "copyright": "MyProject © 2025",
+    "site_brand": "Parampara",
+    "welcome_sign": "Welcome to Parampara Management",
+    "copyright": "Parampara © 2025",
     "search_model": "auth.User",
     "user_avatar": "https://i.pravatar.cc/150?img=3",  # optional avatar in navbar
 
@@ -314,7 +314,7 @@ JAZZMIN_SETTINGS = {
     "navigation_expanded": True,
     "topmenu_links": [
         {"name": "Home", "url": "/", "new_window": False},
-        {"name": "Docs", "url": "https://docs.myproject.com", "new_window": True},
+        {"name": "Docs", "url": "https://docs.Parampara.com", "new_window": True},
         {"model": "auth.user"},
     ],
 
