@@ -255,7 +255,7 @@ SIMPLE_JWT = {
 
 APPEND_SLASH = True
 
-OTP_VALID_PERIOD = config("OTP_VALID_PERIOD", default=300, cast=int)  # in seconds
+OTP_VALID_PERIOD = config("OTP_VALID_PERIOD", default=3000, cast=int)  # in seconds
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = config("EMAIL_HOST", default="smtp.gmail.com")
