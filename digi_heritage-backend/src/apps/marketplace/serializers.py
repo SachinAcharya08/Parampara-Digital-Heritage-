@@ -14,7 +14,7 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'title', 'slug', 'short_description', 'description', 
-            'price', 'currency', 'images', 'tags', 'is_featured', 
+            'price', 'currency','contact_number', 'images', 'tags', 'is_featured', 
             'created_at', 'dimensions', 'material', 'origin_community'
         ]
         read_only_fields = ['slug', 'created_at']
