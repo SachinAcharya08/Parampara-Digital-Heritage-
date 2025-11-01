@@ -18,6 +18,7 @@ import EventDetailPage from './pages/EventDetailPage';
 
 import Marketplace from './pages/Marketplace.jsx';
 import MarketplaceProduct from './pages/MarketplaceProduct.jsx';
+import EventDetails from './pages/EventDetails.jsx';
 
 
 // Data
@@ -79,7 +80,7 @@ const App = () => {
 
         <Route path="/heritage/:id" element={<HeritageDetails />} />
          <Route path="/events" element={<EventsPage />} />
-        <Route path="/events/:slug" element={<EventDetailPage />} /> 
+        <Route path="/events/:id" element={<EventDetails />} /> 
 
           <Route path="*" element={<NotFound />} />
         </Routes>
