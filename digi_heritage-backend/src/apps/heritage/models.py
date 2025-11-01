@@ -59,6 +59,7 @@ class HeritageSite(BaseModel):
     district= models.CharField(max_length=100, verbose_name="District", default="null")
     category = models.ForeignKey(HeritageCategory, on_delete=models.PROTECT, related_name='sites', verbose_name="Category")
     description = models.TextField(verbose_name="Detailed Description")
+    embed_link=models.TextField(default="0")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-90), MaxValueValidator(90)])
     longitude = models.DecimalField(max_digits=9, decimal_places=6, validators=[MinValueValidator(-180), MaxValueValidator(180)])
     current_condition = models.CharField(max_length=1, choices=CONDITION_CHOICES, default='G')

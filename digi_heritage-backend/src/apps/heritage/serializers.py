@@ -29,7 +29,7 @@ class HeritageSiteNestedSerializer(serializers.ModelSerializer):
         model = HeritageSite
         fields = [
             'id', 'name', 'category_name', 'province_name',
-            'district',
+            'district','embed_link',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]
@@ -105,7 +105,7 @@ class HeritageSiteSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'name',
             'province', 'province_id',
-            'category', 'category_id',
+            'category', 'category_id','embed_link',
             'description', 'latitude', 'longitude',
             'current_condition', 'images'
         ]
