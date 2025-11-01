@@ -1,5 +1,6 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
+from .services import UnifiedSearchView
 
 from .views import (
     UserRegisterView,
@@ -12,7 +13,7 @@ from .views import (
     UserChangePasswordView,
     UserDeleteView,
     GoogleAuthView,
-    SendMailView
+    SendMailView,
 )
 
 urlpatterns = [
@@ -39,4 +40,5 @@ urlpatterns = [
         name="user-delete-api",
     ),
     path('send-email/', SendMailView.as_view(), name='send-email'),
+    path('search/', UnifiedSearchView.as_view(), name='unified-search-api'),
 ]

@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Province, HeritageCategory, HeritageSite, Monument, HeritageImage, HeritageSequence
+from .models import Province, HeritageCategory, HeritageSite, Monument, HeritageImage, HeritageSequence, Tag
 
 
 # ----------------------------
@@ -35,12 +35,22 @@ class HeritageSequenceInline(admin.StackedInline):
 # ----------------------------
 @admin.register(HeritageSite)
 class HeritageSiteAdmin(admin.ModelAdmin):
-    list_display = ('name', 'province', 'category', 'current_condition', 'created_at')
-    list_filter = ('province', 'category', 'current_condition', 'created_at')
-    search_fields = ('name', 'description')
-    autocomplete_fields = ('province', 'category')
+    list_display = ('thumbnail_display', 'name', 'province', 'category', 'current_condition', 'tag_list', 'created_at')
+    list_filter = ('province', 'category', 'current_condition', 'created_at', 'tags')
+    search_fields = ('name', 'description', 'tags__name')
+    autocomplete_fields = ('province', 'category', 'tags')
     date_hierarchy = 'created_at'
     inlines = [HeritageImageInline, HeritageSequenceInline]
+
+    def tag_list(self, obj):
+        return ", ".join([tag.name for tag in obj.tags.all()])
+    tag_list.short_description = "Tags"
+
+    def thumbnail_display(self, obj):
+        """Display the first related image thumbnail."""
+        return format_html(obj.thumbnail)
+    thumbnail_display.short_description = "Thumbnail"
+    thumbnail_display.allow_tags = True
 
 
 # ----------------------------
@@ -48,12 +58,22 @@ class HeritageSiteAdmin(admin.ModelAdmin):
 # ----------------------------
 @admin.register(Monument)
 class MonumentAdmin(admin.ModelAdmin):
-    list_display = ('name', 'province', 'category', 'current_condition', 'created_at')
-    list_filter = ('province', 'category', 'current_condition', 'created_at')
-    search_fields = ('name', 'description')
-    autocomplete_fields = ('province', 'category')
+    list_display = ('thumbnail_display', 'name', 'province', 'category', 'current_condition', 'tag_list', 'created_at')
+    list_filter = ('province', 'category', 'current_condition', 'created_at', 'tags')
+    search_fields = ('name', 'description', 'tags__name')
+    autocomplete_fields = ('province', 'category', 'tags')
     date_hierarchy = 'created_at'
     inlines = [HeritageImageInline, HeritageSequenceInline]
+
+    def tag_list(self, obj):
+        return ", ".join([tag.name for tag in obj.tags.all()])
+    tag_list.short_description = "Tags"
+
+    def thumbnail_display(self, obj):
+        """Display the first related image thumbnail."""
+        return format_html(obj.thumbnail)
+    thumbnail_display.short_description = "Thumbnail"
+    thumbnail_display.allow_tags = True
 
 
 # ----------------------------
@@ -119,3 +139,12 @@ class HeritageSequenceAdmin(admin.ModelAdmin):
             return str(obj.date_start)
         return "N/A"
     date_range.short_description = "Timeline"
+
+
+# ----------------------------
+# Tag Admin
+# ----------------------------
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    list_display = ('name',)
+    search_fields = ('name',)
