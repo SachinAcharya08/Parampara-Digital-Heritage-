@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import Footer from '../components/common/Footer.jsx';
 import Navbar from '../components/common/Navbar.jsx';
 import {
   CommentIcon,
@@ -13,12 +15,16 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
 const BlogPage = () => {
   const { authFetch, user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const highlightId = searchParams.get('highlight');
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [commentInputs, setCommentInputs] = useState({});
   const [openComments, setOpenComments] = useState({});
   const [expandedPosts, setExpandedPosts] = useState({});
+  const [highlightedPost, setHighlightedPost] = useState(null);
+  const postRefs = useRef({});
   
   // Post creation form state
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -27,6 +33,8 @@ const BlogPage = () => {
   const [createError, setCreateError] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [tags, setTags] = useState([]);
+  const [tagInput, setTagInput] = useState('');
 
   const toggleComments = (postId) => {
     setOpenComments(prev => ({ ...prev, [postId]: !prev[postId] }));
@@ -48,21 +56,129 @@ const BlogPage = () => {
     return content.substring(0, maxLength) + '...';
   };
 
+  // Helper function to parse tags properly
+  const parseTags = (tags) => {
+    if (!tags) return [];
+    
+    // If tags is already an array
+    if (Array.isArray(tags)) {
+      return tags.map(tag => {
+        if (typeof tag === 'string') return tag;
+        if (tag && tag.name) return tag.name;
+        return String(tag);
+      });
+    }
+    
+    // If tags is a string, try to parse it
+    if (typeof tags === 'string') {
+      try {
+        const parsed = JSON.parse(tags);
+        if (Array.isArray(parsed)) return parsed;
+        return [tags]; // If not array, return as single tag
+      } catch {
+        // If not JSON, split by comma or return as single tag
+        return tags.includes(',') ? tags.split(',').map(t => t.trim()) : [tags];
+      }
+    }
+    
+    return [];
+  };
+
+  // Helper function to get author display name
+  const getAuthorName = (post) => {
+    // Priority: author_username > author_name > author (if not email) > 'Anonymous'
+    if (post.author_username && !post.author_username.includes('@')) {
+      return post.author_username;
+    }
+    if (post.author_name && !post.author_name.includes('@')) {
+      return post.author_name;
+    }
+    if (post.author && !post.author.includes('@')) {
+      return post.author;
+    }
+    // If author is an email, extract username part
+    if (post.author && post.author.includes('@')) {
+      return post.author.split('@')[0];
+    }
+    if (post.author_username && post.author_username.includes('@')) {
+      return post.author_username.split('@')[0];
+    }
+    return 'Anonymous';
+  };
+
   useEffect(() => {
     loadPosts();
     loadCategories();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Scroll to and highlight searched blog post
+  useEffect(() => {
+    if (highlightId && posts.length > 0) {
+      const postId = parseInt(highlightId);
+      const postExists = posts.find(p => p.id === postId);
+      
+      if (postExists) {
+        setHighlightedPost(postId);
+        
+        // Wait for DOM to render, then scroll
+        setTimeout(() => {
+          const element = postRefs.current[postId];
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // Auto-expand the post
+            setExpandedPosts(prev => ({ ...prev, [postId]: true }));
+          }
+        }, 300);
+
+        // Remove highlight after 3 seconds
+        setTimeout(() => {
+          setHighlightedPost(null);
+        }, 3000);
+      }
+    }
+  }, [highlightId, posts]);
+
   const loadCategories = async () => {
     try {
-      const res = await authFetch('/heritage/categories/');
-      const data = await res.json().catch(() => null);
-      if (res.ok) {
-        setCategories(Array.isArray(data) ? data : data?.results || []);
+      // Try to load blog categories first, fallback to heritage categories
+      let res = await authFetch('/blogs/categories/').catch(() => null);
+      
+      // If blog categories endpoint doesn't exist, try heritage categories
+      if (!res || !res.ok) {
+        res = await authFetch('/heritage/categories/').catch(() => null);
+      }
+      
+      if (res && res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data) {
+          setCategories(Array.isArray(data) ? data : data?.results || []);
+        }
       }
     } catch (err) {
       console.error('Failed to load categories:', err);
+      // Don't throw - just continue without categories
+      setCategories([]);
+    }
+  };
+
+  const handleAddTag = (e) => {
+    e.preventDefault();
+    const trimmedTag = tagInput.trim();
+    if (trimmedTag && !tags.includes(trimmedTag)) {
+      setTags([...tags, trimmedTag]);
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove) => {
+    setTags(tags.filter(tag => tag !== tagToRemove));
+  };
+
+  const handleTagInputKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddTag(e);
     }
   };
 
@@ -73,7 +189,20 @@ const BlogPage = () => {
       const res = await authFetch('/blogs/posts/');
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.detail || data?.message || 'Failed to load posts');
-      setPosts(Array.isArray(data) ? data : data?.results || []);
+      const postsData = Array.isArray(data) ? data : data?.results || [];
+      
+      // Debug: Log first post to check tags structure
+      if (postsData.length > 0) {
+        console.log('📝 Sample post data:', {
+          tags: postsData[0].tags,
+          tagsType: typeof postsData[0].tags,
+          author: postsData[0].author,
+          author_username: postsData[0].author_username,
+          author_name: postsData[0].author_name
+        });
+      }
+      
+      setPosts(postsData);
     } catch (err) {
       setError(err.message || 'Unable to load posts');
     } finally {
@@ -107,6 +236,12 @@ const BlogPage = () => {
           form.append('category', newPost.category);
         }
         form.append('thumbnail', imageFile);
+        // Add tags - append each tag individually for FormData
+        if (tags.length > 0) {
+          tags.forEach(tag => {
+            form.append('tag_names', tag);
+          });
+        }
         res = await authFetch('/blogs/posts/', {
           method: 'POST',
           body: form,
@@ -114,10 +249,14 @@ const BlogPage = () => {
       } else {
         const payload = {
           title: newPost.title.trim(),
-          body: newPost.body.trim(),
+          content: newPost.body.trim(),
         };
         if (newPost.category) {
           payload.category = newPost.category;
+        }
+        // Add tags array
+        if (tags.length > 0) {
+          payload.tag_names = tags;
         }
         res = await authFetch('/blogs/posts/', {
           method: 'POST',
@@ -132,6 +271,8 @@ const BlogPage = () => {
       // Reset form and close modal
       setNewPost({ title: '', body: '', category: '' });
       setImageFile(null);
+      setTags([]);
+      setTagInput('');
       setShowCreateForm(false);
 
       // Reload posts to show the new one
@@ -207,14 +348,21 @@ const BlogPage = () => {
   if (loading) return (
     <>
       <Navbar />
-      <div className="p-6">Loading posts...</div>
+      <div className="max-w-4xl mx-auto p-6 bg-neutral-soft min-h-screen">
+        <div className="flex justify-center items-center py-12">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-gold mx-auto mb-4"></div>
+            <p className="text-primary-base">Loading blog posts...</p>
+          </div>
+        </div>
+      </div>
     </>
   );
-  if (error) console.error(error);
 
   return (
     <>
       <Navbar />
+      <main className="bg-neutral-soft">
       <div className="max-w-4xl mx-auto p-6 bg-neutral-soft min-h-screen">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-semibold text-primary-base">Blog</h1>
@@ -228,7 +376,32 @@ const BlogPage = () => {
           )}
         </div>
 
-        {error && <div className="mb-4 text-feature-red bg-red-50 p-3 rounded border border-feature-red">{error}</div>}
+        {error && (
+          <div className="mb-4 bg-red-50 border-l-4 border-feature-red p-4 rounded">
+            <div className="flex items-start">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-feature-red" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <p className="text-sm text-feature-red font-medium">{error}</p>
+                <p className="text-xs text-gray-600 mt-1">
+                  Make sure your backend server is running at {API_BASE}
+                </p>
+                <button
+                  onClick={() => {
+                    setError(null);
+                    loadPosts();
+                  }}
+                  className="mt-2 text-xs text-accent-gold hover:text-accent-gold/80 font-semibold"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Create Post Form */}
         {showCreateForm && (
@@ -276,6 +449,53 @@ const BlogPage = () => {
                 />
               </div>
 
+              {/* Tags Input */}
+              <div>
+                <label className="block text-sm font-medium text-primary-base mb-1">
+                  Tags (Optional) - <span className="text-xs text-gray-600">Press Enter or click Add to add tags</span>
+                </label>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    type="text"
+                    value={tagInput}
+                    onChange={(e) => setTagInput(e.target.value)}
+                    onKeyDown={handleTagInputKeyDown}
+                    placeholder="e.g., culture, heritage, travel"
+                    className="flex-grow border-2 border-primary-base/30 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-gold"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddTag}
+                    className="bg-primary-base text-white px-4 py-2 rounded-lg hover:bg-primary-base/90 transition whitespace-nowrap"
+                  >
+                    Add Tag
+                  </button>
+                </div>
+                {/* Display added tags */}
+                {tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 p-2 border-2 border-primary-base/20 rounded-lg bg-gray-50">
+                    {tags.map((tag, index) => (
+                      <span
+                        key={index}
+                        className="inline-flex items-center gap-1 bg-accent-gold text-white px-3 py-1 rounded-full text-sm font-medium"
+                      >
+                        #{tag}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTag(tag)}
+                          className="ml-1 hover:bg-white/20 rounded-full p-0.5 transition"
+                          aria-label={`Remove ${tag} tag`}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-primary-base mb-1">Image (Optional)</label>
                 <input
@@ -301,6 +521,8 @@ const BlogPage = () => {
                     setShowCreateForm(false);
                     setNewPost({ title: '', body: '', category: '' });
                     setImageFile(null);
+                    setTags([]);
+                    setTagInput('');
                     setCreateError(null);
                   }}
                   className="bg-primary-base/10 text-primary-base px-4 py-2 rounded-lg hover:bg-primary-base/20 transition"
@@ -317,16 +539,24 @@ const BlogPage = () => {
           <div className="text-primary-base/70">No posts found.</div>
         ) : (
           posts.map((post) => (
-            <article key={post.id} className="mb-6 border-2 border-primary-base/20 rounded-lg overflow-hidden bg-white shadow-lg">
+            <article 
+              key={post.id} 
+              ref={el => postRefs.current[post.id] = el}
+              className={`mb-6 border-2 rounded-lg overflow-hidden bg-white shadow-lg transition-all duration-500 ${
+                highlightedPost === post.id 
+                  ? 'border-accent-gold ring-4 ring-accent-gold/30 shadow-2xl' 
+                  : 'border-primary-base/20'
+              }`}
+            >
               {/* Post Header */}
               <div className="p-4 border-b border-primary-base/10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-accent-gold/20 flex items-center justify-center text-primary-base font-bold">
-                      {(post.author_username || post.author || 'U')[0].toUpperCase()}
+                      {getAuthorName(post)[0].toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-bold text-primary-base">{post.author_username || post.author || 'Anonymous'}</p>
+                      <p className="font-bold text-primary-base">{getAuthorName(post)}</p>
                       <p className="text-xs text-primary-base/60">{new Date(post.created_at || Date.now()).toLocaleDateString()}</p>
                     </div>
                   </div>
@@ -454,6 +684,8 @@ const BlogPage = () => {
           ))
         )}
       </div>
+      </main>
+      <Footer />
     </>
   );
 };
