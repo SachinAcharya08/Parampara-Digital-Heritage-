@@ -1,3 +1,4 @@
+import footerImage from '../../assets/footer.png';
 import logo from '../../assets/logo.png';
 
 const SocialIcon = ({ href, children }) => (
@@ -144,11 +145,20 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className="mt-12 pt-8 border-t border-gray-200 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="mt-10 pt-4 border-t border-gray-200 text-center">
+          <p className="text-sm text-gray-600 py-2">
             &copy; {new Date().getFullYear()} Parampara Digital Heritage Foundation. All Rights Reserved.
           </p>
         </div>
+      </div>
+      
+      {/* Full Width Footer Image */}
+      <div className="w-full">
+        <img 
+          src={footerImage} 
+          alt="Footer" 
+          className="w-full h-auto object-cover"
+        />
       </div>
     </footer>
   );

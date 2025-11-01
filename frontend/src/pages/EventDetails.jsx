@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
+import Navbar from '../components/common/Navbar';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
@@ -48,9 +48,22 @@ const EventDetails = () => {
             <p className="text-gray-600 mb-2">Location: {event.location || 'N/A'}</p>
             <p className="mb-4 text-sm text-gray-700">{event.short_description || 'No short description.'}</p>
             {event.image ? (
-              <img src={event.image} alt={event.title || 'Event'} className="mb-4 max-w-full h-auto rounded" onError={e => {e.target.onerror=null; e.target.src='https://via.placeholder.com/400x200?text=No+Image';}} />
+              <img 
+                src={event.image} 
+                alt={event.title || 'Event'} 
+                className="mb-4 max-w-full h-auto rounded"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  const fallback = document.createElement('div');
+                  fallback.className = 'mb-4 w-full h-64 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark rounded';
+                  fallback.innerHTML = `<span class="text-6xl">🎭</span>`;
+                  e.target.parentElement.appendChild(fallback);
+                }}
+              />
             ) : (
-              <img src="https://via.placeholder.com/400x200?text=No+Image" alt="No event image" className="mb-4 max-w-full h-auto rounded" />
+              <div className="mb-4 w-full h-64 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark rounded">
+                <span className="text-6xl">🎭</span>
+              </div>
             )}
             <div className="mb-4">
               <strong>Description:</strong>

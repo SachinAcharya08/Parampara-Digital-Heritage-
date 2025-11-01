@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 const EventCard = ({ event }) => {
@@ -11,12 +10,25 @@ const EventCard = ({ event }) => {
   return (
     <Link to={`/events/${event.slug}`} className="block">
       <div className="bg-white border border-parampara-border rounded-xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col h-full">
-        {/* Use a placeholder if image is missing */}
-        <img 
-          src={event.image || 'https://via.placeholder.com/400x200'} 
-          alt={event.title} 
-          className="w-full h-44 object-cover" 
-        />
+        {/* Event image with fallback */}
+        {event.image ? (
+          <img 
+            src={event.image} 
+            alt={event.title} 
+            className="w-full h-44 object-cover"
+            onError={(e) => {
+              e.target.style.display = 'none';
+              const fallback = document.createElement('div');
+              fallback.className = 'w-full h-44 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark';
+              fallback.innerHTML = `<span class="text-5xl">🎭</span>`;
+              e.target.parentElement.appendChild(fallback);
+            }}
+          />
+        ) : (
+          <div className="w-full h-44 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark">
+            <span className="text-5xl">🎭</span>
+          </div>
+        )}
         <div className="p-4 flex flex-col flex-grow">
           <p className="text-sm text-gray-500 mb-2">{formattedDate}</p>
           <h3 className="font-serif text-xl mb-2 text-gray-800">{event.title}</h3>

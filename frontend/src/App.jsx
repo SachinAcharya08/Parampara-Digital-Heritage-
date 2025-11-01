@@ -6,19 +6,19 @@ import Chatbot from './components/Chatbot.jsx';
 import CreateArea from './components/CreateArea.jsx';
 import AllProvince from './pages/AllProvince.jsx';
 import BlogPage from './pages/BlogPage.jsx';
+import EventsPage from './pages/EventsPage';
 import HeritageDetails from './pages/HeritageDetails.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
-import EventsPage from './pages/EventsPage';
-import EventDetailPage from './pages/EventDetailPage';
 
 // Component imports
 
+import EventDetails from './pages/EventDetails.jsx';
+import MapPage from './pages/MapPage.jsx';
 import Marketplace from './pages/Marketplace.jsx';
 import MarketplaceProduct from './pages/MarketplaceProduct.jsx';
-import EventDetails from './pages/EventDetails.jsx';
 
 
 // Data
@@ -77,6 +77,7 @@ const App = () => {
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/marketplace/product/:id" element={<MarketplaceProduct />} />
         <Route path="/all-province" element={<AllProvince />} />
+        <Route path="/map" element={<MapPage />} />
 
         <Route path="/heritage/:id" element={<HeritageDetails />} />
          <Route path="/events" element={<EventsPage />} />

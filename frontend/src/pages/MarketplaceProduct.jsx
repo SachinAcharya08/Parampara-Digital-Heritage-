@@ -72,20 +72,39 @@ function MarketplaceProduct() {
                         src={product.images[selectedImage]}
                         alt={product.title}
                         className="w-full h-96 object-cover rounded-lg"
-                        onError={(e) => { e.target.src = 'https://via.placeholder.com/800x600?text=No+Image' }}
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          const fallback = document.createElement('div');
+                          fallback.className = 'w-full h-96 flex items-center justify-center bg-gradient-to-br from-primary-base to-primary-dark rounded-lg';
+                          fallback.innerHTML = `<span class="text-6xl">🏺</span>`;
+                          e.target.parentElement.appendChild(fallback);
+                        }}
                       />
                       {product.images.length > 1 && (
                         <div className="flex gap-2">
                           {product.images.map((img, idx) => (
                             <button key={idx} onClick={() => setSelectedImage(idx)} className={`w-20 h-14 overflow-hidden rounded ${idx === selectedImage ? 'ring-2 ring-primary-base' : 'hover:ring-1'}`}>
-                              <img src={img} alt={`${product.title} ${idx + 1}`} className="w-full h-full object-cover" onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=No+Image' }} />
+                              <img 
+                                src={img} 
+                                alt={`${product.title} ${idx + 1}`} 
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.target.style.display = 'none';
+                                  const fallback = document.createElement('div');
+                                  fallback.className = 'w-full h-full flex items-center justify-center bg-gray-300';
+                                  fallback.innerHTML = `<span class="text-xl">🏺</span>`;
+                                  e.target.parentElement.appendChild(fallback);
+                                }}
+                              />
                             </button>
                           ))}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="w-full h-96 bg-gray-200 flex items-center justify-center rounded-lg">No image</div>
+                    <div className="w-full h-96 bg-gradient-to-br from-primary-base to-primary-dark flex items-center justify-center rounded-lg">
+                      <span className="text-6xl">🏺</span>
+                    </div>
                   )}
                 </div>
 
