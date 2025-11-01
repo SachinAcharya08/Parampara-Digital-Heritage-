@@ -10,6 +10,9 @@ import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import Signup from './pages/Signup.jsx';
+import EventsPage from './pages/EventsPage';
+import EventDetailPage from './pages/EventDetailPage';
+
 // Component imports
 
 import BlogPostCard from './components/BlogPostCard.jsx';
@@ -71,6 +74,9 @@ const App = () => {
           <Route path="/profile" element={<ProfilePage />} />
         <Route path="/all-province" element={<AllProvince />} />
         <Route path="/heritage/:id" element={<HeritageDetails />} />
+         <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/:slug" element={<EventDetailPage />} /> 
+
           <Route path="*" element={<NotFound />} />
         </Routes>
 

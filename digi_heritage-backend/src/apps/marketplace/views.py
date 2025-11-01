@@ -9,7 +9,7 @@ class ProductListCreateView(generics.ListAPIView):
     """List products and allow creation (POST) for authorized users."""
     queryset = Product.objects.all().prefetch_related('images', 'tags').order_by('-created_at')
     serializer_class = ProductSerializer
-    permission_classes = [IsAdminUserOrReadOnly]
+    # permission_classes = [IsAdminUserOrReadOnly]
 
     def get_queryset(self):
         queryset = super().get_queryset()

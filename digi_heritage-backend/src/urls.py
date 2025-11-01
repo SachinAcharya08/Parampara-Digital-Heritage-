@@ -42,7 +42,7 @@ urlpatterns = [
     path("heritage/", include("src.apps.heritage.urls")),
     path('marketplace/',include("src.apps.marketplace.urls")),
     path("blogs/", include("src.apps.blogs.urls")),
-    path('event/', include("src.apps.event.urls")), 
+    path('events/', include("src.apps.event.urls")), 
 
 ]
 
