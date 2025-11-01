@@ -11,3 +11,13 @@
   --color-feature-red: #933636;
   --color-neutral-soft: #F5F0E8;
 }
+
+/* 3. Custom utilities */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

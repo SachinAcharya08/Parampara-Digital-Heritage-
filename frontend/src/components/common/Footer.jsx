@@ -1,11 +1,11 @@
-import React from 'react';
+import logo from '../../assets/logo.png';
 
 const SocialIcon = ({ href, children }) => (
   <a
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    className="text-soft-stone hover:text-rich-temple-gold transition-colors duration-300"
+    className="text-primary-base hover:text-accent-gold transition-colors duration-300"
   >
     {children}
   </a>
@@ -13,45 +13,48 @@ const SocialIcon = ({ href, children }) => (
 
 const Footer = () => {
   return (
-    <footer className="bg-dark-forest-green text-soft-stone font-poppins">
+    <footer className="bg-white text-primary-base font-poppins border-t border-gray-200">
       <div className="container mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Brand Section */}
+          {/* Brand Section with Logo */}
           <div className="col-span-1 lg:col-span-1">
-            <h2 className="font-montserrat text-3xl font-bold">Parampara</h2>
-            <p className="mt-2 text-sm opacity-80">
+            <div className="flex items-center gap-3 mb-4">
+              <img src={logo} alt="Parampara Logo" className="h-12 w-12 object-contain" />
+              <h2 className="font-montserrat text-3xl font-bold text-primary-base">Parampara</h2>
+            </div>
+            <p className="mt-2 text-sm text-gray-600">
               Preserving Digital Heritage for Future Generations.
             </p>
           </div>
 
           {/* Explore Section */}
           <div>
-            <h3 className="font-montserrat font-bold text-lg text-rich-temple-gold tracking-wider uppercase">
+            <h3 className="font-montserrat font-bold text-lg text-accent-gold tracking-wider uppercase">
               Explore
             </h3>
             <ul className="mt-4 space-y-2">
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="/" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="/map" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Map
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="/events" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Events
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="/blog" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Blog
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="/marketplace" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Marketplace
                 </a>
               </li>
@@ -60,27 +63,27 @@ const Footer = () => {
 
           {/* Get Involved Section */}
           <div>
-            <h3 className="font-montserrat font-bold text-lg text-rich-temple-gold tracking-wider uppercase">
+            <h3 className="font-montserrat font-bold text-lg text-accent-gold tracking-wider uppercase">
               Get Involved
             </h3>
             <ul className="mt-4 space-y-2">
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="#about" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   About Us
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="#contribute" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Contribute
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="#partnerships" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Partnerships
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-rich-temple-gold transition-colors duration-300">
+                <a href="#contact" className="text-gray-600 hover:text-accent-gold transition-colors duration-300">
                   Contact
                 </a>
               </li>
@@ -89,7 +92,7 @@ const Footer = () => {
 
           {/* Social Media Section */}
           <div>
-            <h3 className="font-montserrat font-bold text-lg text-rich-temple-gold tracking-wider uppercase">
+            <h3 className="font-montserrat font-bold text-lg text-accent-gold tracking-wider uppercase">
               Follow Us
             </h3>
             <div className="flex mt-4 space-x-4">
@@ -141,8 +144,8 @@ const Footer = () => {
         </div>
 
         {/* Copyright */}
-        <div className="mt-12 pt-8 border-t border-gray-500 border-opacity-30 text-center">
-          <p className="text-sm opacity-70">
+        <div className="mt-12 pt-8 border-t border-gray-200 text-center">
+          <p className="text-sm text-gray-600">
             &copy; {new Date().getFullYear()} Parampara Digital Heritage Foundation. All Rights Reserved.
           </p>
         </div>
