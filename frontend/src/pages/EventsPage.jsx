@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from '../components/common/Navbar';
+import { useEffect, useState } from 'react';
 import Footer from '../components/common/Footer';
+import Navbar from '../components/common/Navbar';
 import EventCard from '../components/EventCard';
 
 const API_BASE_URL = 'http://127.0.0.1:8000';
@@ -46,7 +46,7 @@ const EventsPage = () => {
   });
 
   return (
-    <div className="bg-parampara-background">
+    <div className="bg-neutral-soft min-h-screen">
       <Navbar />
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row gap-8">
