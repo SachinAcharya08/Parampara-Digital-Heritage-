@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 function HeritageQuiz({ heritageData }) {
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -8,9 +8,10 @@ function HeritageQuiz({ heritageData }) {
   const [score, setScore] = useState(0);
   const [quizCompleted, setQuizCompleted] = useState(false);
 
-  // Generate quiz questions based on heritage data
+  // Generate quiz questions based on heritage data (stable per quiz run)
   const generateQuestions = () => {
     const questions = [];
+    const rnd = () => Math.random() - 0.5;
     
     // Question 1: About the heritage site name
     if (heritageData?.name) {
@@ -21,7 +22,7 @@ function HeritageQuiz({ heritageData }) {
           'Pashupatinath Temple',
           'Swayambhunath Stupa',
           'Kathmandu Durbar Square'
-        ].sort(() => Math.random() - 0.5),
+        ].sort(rnd),
         correctAnswer: heritageData.name,
         type: 'name'
       });
@@ -36,7 +37,7 @@ function HeritageQuiz({ heritageData }) {
           'Kathmandu',
           'Lalitpur',
           'Bhaktapur'
-        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4),
+        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).sort(rnd),
         correctAnswer: heritageData.district,
         type: 'location'
       });
@@ -51,7 +52,7 @@ function HeritageQuiz({ heritageData }) {
           'Koshi Province',
           'Bagmati Province',
           'Gandaki Province'
-        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4),
+        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).sort(rnd),
         correctAnswer: heritageData.province_name,
         type: 'province'
       });
@@ -59,12 +60,10 @@ function HeritageQuiz({ heritageData }) {
 
     // Questions about Timeline/Historical Events
     if (heritageData?.images && heritageData.images.length > 0) {
-      // Filter images that have timeline information
       const timelineImages = heritageData.images.filter(img => 
         img.timeline_info || img.phase || (img.date_start && img.date_end)
       );
 
-      // Question about earliest event
       if (timelineImages.length > 1) {
         const sortedByDate = [...timelineImages].sort((a, b) => {
           const dateA = a.date_start || a.date_end || '9999';
@@ -75,12 +74,12 @@ function HeritageQuiz({ heritageData }) {
         if (sortedByDate[0]?.timeline_info) {
           const earliest = sortedByDate[0];
           const others = timelineImages.filter(img => img.id !== earliest.id).slice(0, 3);
-          const allOptions = [earliest.timeline_info, ...others.map(img => img.timeline_info)].filter(Boolean);
+          const allOptions = [earliest.timeline_info, ...others.map(img => img.timeline_info)].filter(Boolean).slice(0,4);
           
           if (allOptions.length >= 2) {
             questions.push({
               question: `Which historical event happened earliest in ${heritageData.name}'s history?`,
-              options: allOptions.slice(0, 4),
+              options: allOptions.sort(rnd),
               correctAnswer: earliest.timeline_info,
               type: 'timeline-earliest'
             });
@@ -88,47 +87,44 @@ function HeritageQuiz({ heritageData }) {
         }
       }
 
-      // Question about specific phase/period
       const phasedImages = timelineImages.filter(img => img.phase);
       if (phasedImages.length > 0) {
         const randomPhase = phasedImages[Math.floor(Math.random() * phasedImages.length)];
         const otherPhases = ['Foundation', 'Expansion', 'Renovation', 'Modern Era'];
-        const options = [randomPhase.phase, ...otherPhases.filter(p => p !== randomPhase.phase)].slice(0, 4);
+        const options = [randomPhase.phase, ...otherPhases.filter(p => p !== randomPhase.phase)].slice(0, 4).sort(rnd);
         
         if (randomPhase.timeline_info) {
           questions.push({
             question: `What phase does "${randomPhase.timeline_info}" belong to?`,
-            options: options.sort(() => Math.random() - 0.5),
+            options,
             correctAnswer: randomPhase.phase,
             type: 'timeline-phase'
           });
         }
       }
 
-      // Question about date range
       const datedImages = timelineImages.filter(img => img.date_start || img.date_end);
       if (datedImages.length > 0) {
         const randomDated = datedImages[Math.floor(Math.random() * datedImages.length)];
         if (randomDated.timeline_info && randomDated.date_start) {
           const correctYear = randomDated.date_start;
-          const yearNum = parseInt(correctYear);
+          const yearNum = parseInt(correctYear) || 0;
           const options = [
             correctYear,
             String(yearNum - 50),
             String(yearNum + 50),
             String(yearNum - 100)
-          ].sort(() => Math.random() - 0.5);
+          ].sort(rnd).slice(0,4);
 
           questions.push({
             question: `When did the event "${randomDated.timeline_info}" occur?`,
-            options: options,
+            options,
             correctAnswer: correctYear,
             type: 'timeline-date'
           });
         }
       }
 
-      // Question about event description
       if (timelineImages.length > 1) {
         const randomEvent = timelineImages[Math.floor(Math.random() * timelineImages.length)];
         if (randomEvent.description && randomEvent.timeline_info) {
@@ -137,12 +133,12 @@ function HeritageQuiz({ heritageData }) {
             .slice(0, 3)
             .map(img => img.timeline_info);
           
-          const options = [randomEvent.timeline_info, ...otherEvents].filter(Boolean);
+          const options = [randomEvent.timeline_info, ...otherEvents].filter(Boolean).slice(0,4).sort(rnd);
           
           if (options.length >= 2) {
             questions.push({
               question: `Which historical event is described as: "${randomEvent.description.substring(0, 100)}${randomEvent.description.length > 100 ? '...' : ''}"?`,
-              options: options.slice(0, 4).sort(() => Math.random() - 0.5),
+              options,
               correctAnswer: randomEvent.timeline_info,
               type: 'timeline-description'
             });
@@ -163,7 +159,7 @@ function HeritageQuiz({ heritageData }) {
       
       questions.push({
         question: `What is the current condition of ${heritageData.name}?`,
-        options: ['Excellent', 'Good', 'Fair', 'Poor'],
+        options: ['Excellent', 'Good', 'Fair', 'Poor'].sort(rnd),
         correctAnswer: condition,
         type: 'condition'
       });
@@ -178,17 +174,19 @@ function HeritageQuiz({ heritageData }) {
           'Temple',
           'Palace',
           'Monument'
-        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4),
+        ].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4).sort(rnd),
         correctAnswer: heritageData.category.name,
         type: 'category'
       });
     }
 
     // Shuffle and return max 5 questions
-    return questions.sort(() => Math.random() - 0.5).slice(0, 5);
+    return questions.sort(rnd).slice(0, 5);
   };
 
-  const questions = generateQuestions();
+  // UseMemo to generate a stable set of questions per quiz run
+  const [seed, setSeed] = useState(Math.random());
+  const questions = useMemo(() => generateQuestions(), [heritageData, seed]);
   const totalQuestions = questions.length;
 
   const handleAnswerSelect = (answer, event) => {
@@ -221,21 +219,24 @@ function HeritageQuiz({ heritageData }) {
     console.log('Is correct?', isCorrectAnswer);
     
     if (isCorrectAnswer) {
-      setScore(score + 1);
+      setScore((s) => s + 1);
     }
 
     setShowResult(true);
 
     // Move to next question after showing result
     setTimeout(() => {
-      if (currentQuestion < totalQuestions - 1) {
-        setCurrentQuestion(currentQuestion + 1);
-        setSelectedAnswer(null);
-        setShowResult(false);
-      } else {
+      setShowResult(false);
+      setSelectedAnswer(null);
+      setCurrentQuestion((cq) => {
+        if (cq < totalQuestions - 1) {
+          return cq + 1;
+        }
+        // mark completed when reaching end
         setQuizCompleted(true);
-      }
-    }, 2000);
+        return cq;
+      });
+    }, 1500);
   };
 
   const handleRestart = () => {
@@ -244,6 +245,8 @@ function HeritageQuiz({ heritageData }) {
     setShowResult(false);
     setScore(0);
     setQuizCompleted(false);
+    // change seed to regenerate questions
+    setSeed(Math.random());
   };
 
   if (!heritageData || questions.length === 0) {

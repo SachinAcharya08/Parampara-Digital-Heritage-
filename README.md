@@ -1,210 +1,69 @@
-# Parampara - Digital Heritage Preservation Platform
+ # CodeSeekerz — Parampara (Digital Heritage)
 
-![Parampara Logo](frontend/src/assets/logo.png)
+A simple, local-first digital heritage platform built with React + Vite (frontend) and Django + DRF (backend). It documents heritage sites, events, blogs, and an artisan marketplace.
 
-## 📖 Table of Contents
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation & Setup](#installation--setup)
-- [API Documentation](#api-documentation)
-- [Component Documentation](#component-documentation)
-- [Design System](#design-system)
-- [Contributing](#contributing)
-- [License](#license)
+## Quick overview
+- Frontend: React (Vite), Tailwind CSS, React Router
+- Backend: Django + Django REST Framework
+- Purpose: showcase and preserve heritage site data with maps, timelines, quizzes, blogs and marketplace features
 
----
+## Quick start (frontend)
+1. Open a terminal and go to the frontend folder:
 
-## 🎯 Overview
+   cd frontend
 
-**Parampara** is a comprehensive digital heritage preservation platform designed to document, showcase, and preserve Nepal's rich cultural heritage. The platform connects heritage site### 2. Heritage Timeline Animation
+2. Install dependencies and run dev server:
 
-The HeritageTimeline component uses CSS 3D transforms to create a smooth vertical carousel:
+   npm install
+   npm run dev
 
-```css
-transform: rotateX(angle)deg;
-transition: transform 0.7s ease-in-out;
-```
+3. Configure API base URL by creating `.env` in `frontend` with:
 
-- **Perspective**: Creates 3D depth effect
-- **TranslateZ**: Positions images in 3D space
-- **BackfaceVisibility**: Hides non-visible sides
-- **Smooth Easing**: ease-in-out for natural motion
-- **Fixed Height**: Prevents layout shift with scrollable content
+   VITE_API_BASE_URL=http://127.0.0.1:8000
+   VITE_GOOGLE_MAPS_API_KEY=YOUR_KEY_HERE
 
-**Layout Structure:**
-```jsx
-<div style={{ minHeight: '400px' }}>
-  {/* 3D Carousel */}
-  <div className="h-48 md:h-40 overflow-y-auto">
-    {/* Scrollable description */}
-  </div>
-</div>
-```
+The frontend dev server runs (by default) at http://localhost:5173
 
-### 3. Google Maps Embed System
+## Quick start (backend)
+1. Create and activate a Python virtual environment and install requirements:
 
-Flexible map integration that handles multiple embed formats:
+   cd digi_heritage-backend
+   python -m venv venv
+   venv\\Scripts\\activate    # (Windows)
+   pip install -r requirements.txt
 
-```javascript
-// Handles both iframe HTML and direct URLs
-const extractMapSrc = (embedLink) => {
-  if (embedLink.startsWith('http')) return embedLink;
-  const srcMatch = embedLink.match(/src="([^"]+)"/);
-  return srcMatch ? srcMatch[1] : null;
-};
-```
+2. Run migrations and start server:
 
-**Map Display:**
-- Responsive iframe with 450px height
-- Border-0 for seamless integration
-- Full-width on mobile, half-width on desktop (side-by-side with description)
-- Debug panel shows when embed_link is missing or invalid
+   python manage.py migrate
+   python manage.py runserver
 
-### 4. Interactive Province Mapnts, artisan marketplaces, and educational content in one centralized location.
+The backend will be available at http://127.0.0.1:8000
 
-### Mission
-Preserving Digital Heritage for Future Generations through technology, community engagement, and cultural documentation.
+## Project layout (short)
+- frontend/: React app (components, pages, contexts)
+- digi_heritage-backend/: Django REST API (apps for heritage, blogs, events, marketplace)
+
+## Useful notes
+- API endpoints live at `/heritage/`, `/blogs/`, `/events/`, `/marketplace/`.
+- Use environment variables for API base URL and Google Maps API key.
+- Heritage pages accept embed HTML (iframe) or direct map URLs; the frontend extracts iframe src when needed.
+
+## Contributing
+- Fork, create a branch, open a pull request.
+- Keep UI strings in components; if you plan to add i18n, use `react-i18next` on frontend and Django's i18n for backend.
+
+## Troubleshooting
+- If a frontend page shows "No posts found" or similar, make sure the backend is running and the `VITE_API_BASE_URL` is set correctly.
+- If you get 404 for `/blogs/categories/`, the app will try `/heritage/categories/` as a fallback.
+
+## Contact / Next steps
+If you want, I can:
+- Add i18n support (Nepali) to the frontend and/or backend.
+- Normalize API responses in a small client adapter.
+- Add tests or CI workflows.
 
 ---
-
-## ✨ Features
-
-### 🏛️ Heritage Site Management
-- **Interactive Province Map**: Explore heritage sites across Nepal's 7 provinces
-- **Detailed Site Information**: Comprehensive data including:
-  - **Location coordinates and embedded Google Maps**
-  - **Historical timelines with 3D image carousel**
-  - **Interactive quiz for educational engagement**
-  - Current condition status
-  - Category classification
-  - Photo galleries with metadata
-
-### 🎭 Historical Timeline Component
-- **3D Carousel Animation**: Smooth, elegant vertical rotation
-- **Rich Timeline Data**: 
-  - Historical phases and periods
-  - Date ranges (start/end dates)
-  - Detailed descriptions
-  - Timeline-specific images
-- **Touch/Swipe Support**: Mobile-friendly navigation
-- **Responsive Design**: Adapts to all screen sizes
-- **Fixed-Height Layout**: Consistent display with scrollable content
-
-### 🧠 Interactive Heritage Quiz
-- **Dynamic Question Generation**: Auto-generates 5 questions from heritage data
-- **Multiple Question Types**:
-  - Heritage site name and location
-  - Province and district information
-  - Historical timeline events (earliest, phases, dates)
-  - Current condition and category
-- **Progress Tracking**: Visual progress bar and score display
-- **Immediate Feedback**: Shows correct/incorrect answers with explanations
-- **Results Screen**: Pass/fail criteria (60% threshold) with percentage score
-- **Restart Capability**: Take the quiz multiple times
-
-### 🗺️ Google Maps Integration
-- **Embedded Maps**: Google Maps iframe integration for each heritage site
-- **Dynamic Embed Links**: Automatically extracts and displays map from backend data
-- **Fallback Handling**: Debug information for missing or invalid map data
-- **Responsive Maps**: Full-width maps that adapt to screen sizes
-
-### 📅 Events Management
-- **Upcoming Events**: Track cultural events and festivals
-- **Event Details**: Complete information with dates, locations, and descriptions
-- **Search Functionality**: Filter events by title or location
-- **Event Categories**: Categorized by type and region
-
-### 📝 Blog System
-- **Content Management**: Create, edit, and publish blog posts
-- **Rich Media Support**: Images and formatted text
-- **Comment System**: User engagement and discussions
-- **Categories & Tags**: Organized content discovery
-
-### 🛍️ Artisan Marketplace
-- **Product Listings**: Showcase traditional crafts and products
-- **Artisan Profiles**: Connect with local craftspeople
-- **Product Details**: Images, descriptions, and pricing
-- **Shopping Experience**: Browse and discover heritage products
-
-### 👤 User Authentication
-- **Secure Login/Signup**: User account management
-- **Profile Management**: Personalized user experience
-- **Role-based Access**: Different permissions for users and admins
-
----
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **Framework**: React 18+ with Vite
-- **Routing**: React Router DOM v6
-- **Styling**: Tailwind CSS 3.x
-- **State Management**: React Hooks (useState, useEffect, useContext)
-- **HTTP Client**: Fetch API
-- **Build Tool**: Vite
-- **Package Manager**: npm
-
-### Backend
-- **Framework**: Django 4.x / Django REST Framework
-- **Database**: PostgreSQL (assumed)
-- **API**: RESTful API
-- **Authentication**: Django Auth / JWT (assumed)
-- **Admin Panel**: Django Admin
-
-### Key Dependencies
-```json
-{
-  "react": "^18.x",
-  "react-dom": "^18.x",
-  "react-router-dom": "^6.x",
-  "tailwindcss": "^3.x",
-  "prop-types": "^15.x"
-}
-```
-
----
-
-## 📁 Project Structure
-
-```
-CodeSeekerz/
-├── frontend/
-│   ├── src/
-│   │   ├── assets/          # Images, logos, and static files
-│   │   │   ├── logo.png
-│   │   │   └── heritage-images/
-│   │   ├── components/      # Reusable React components
-│   │   │   ├── common/      # Shared components
-│   │   │   │   ├── Navbar.jsx
-│   │   │   │   ├── Footer.jsx
-│   │   │   │   ├── Button.jsx
-│   │   │   │   ├── EventCard.jsx
-│   │   │   │   └── PhotoSlideshow.jsx
-│   │   │   ├── BlogPostCard.jsx
-│   │   │   ├── CreateArea.jsx
-│   │   │   ├── EventCard.jsx
-│   │   │   ├── FeaturedPost.jsx
-│   │   │   ├── Gemini.js
-│   │   │   ├── HeritageTimeline.jsx  # 3D Timeline Component
-│   │   │   ├── HeritageQuiz.jsx      # Interactive Quiz Component
-│   │   │   ├── icons.jsx
-│   │   │   ├── NepalMap.jsx
-│   │   │   └── SubscriptionForm.jsx
-│   │   ├── contexts/        # React Context providers
-│   │   │   └── AuthContext.jsx
-│   │   ├── pages/           # Page components
-│   │   │   ├── Home.jsx
-│   │   │   ├── AllProvince.jsx
-│   │   │   ├── HeritageDetails.jsx
-│   │   │   ├── BlogPage.jsx
-│   │   │   ├── EventsPage.jsx
-│   │   │   ├── EventDetailPage.jsx
-│   │   │   ├── Marketplace.jsx
-│   │   │   ├── MarketplaceProduct.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Signup.jsx
+Light, focused README with quick commands and pointers. Let me know if you want any section expanded or to restore any of the deleted detailed docs.
 │   │   │   └── ProfilePage.jsx
 │   │   ├── styles/          # CSS files
 │   │   │   └── index.css

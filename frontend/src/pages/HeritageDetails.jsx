@@ -62,6 +62,48 @@ function HeritageDetails() {
     return extractedSrc;
   };
 
+  // Helper to safely get district from various response shapes
+  const getDistrict = (data) => {
+    if (!data) return 'N/A';
+    // direct field
+    if (data.district) return data.district;
+    // nested inside province.sites
+    if (data.province && Array.isArray(data.province.sites)) {
+      const site = data.province.sites.find(s => s.id === data.id || s.name === data.name);
+      if (site && site.district) return site.district;
+    }
+    // try category.sites
+    if (data.category && Array.isArray(data.category.sites)) {
+      const site = data.category.sites.find(s => s.id === data.id || s.name === data.name);
+      if (site && site.district) return site.district;
+    }
+    return data.district || 'N/A';
+  };
+
+  // Helper to safely get province name from various response shapes
+  const getProvinceName = (data) => {
+    if (!data) return 'N/A';
+    // direct field
+    if (data.province_name) return data.province_name;
+    // nested object
+    if (data.province) {
+      if (typeof data.province === 'string') return data.province;
+      if (data.province.name) return data.province.name;
+      if (data.province.province_name) return data.province.province_name;
+    }
+    // inside province.sites
+    if (data.province && Array.isArray(data.province.sites)) {
+      const site = data.province.sites.find(s => s.id === data.id || s.name === data.name);
+      if (site && site.province_name) return site.province_name;
+    }
+    // category.sites fallback
+    if (data.category && Array.isArray(data.category.sites)) {
+      const site = data.category.sites.find(s => s.id === data.id || s.name === data.name);
+      if (site && site.province_name) return site.province_name;
+    }
+    return data.province_name || 'N/A';
+  };
+
   const getConditionBadge = (condition) => {
     const conditionMap = {
       'E': { label: 'Excellent', color: 'bg-blue-100 text-blue-800' },
@@ -177,10 +219,11 @@ function HeritageDetails() {
                     <svg className="w-6 h-6 md:w-8 md:h-8" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                     </svg>
-                    {heritageData.district}
+                    {getDistrict(heritageData)}
                   </p>
                   <div className="flex flex-wrap items-center gap-3 md:gap-4 text-lg md:text-xl font-sans">
-                    <span className="drop-shadow">{heritageData.province_name}</span>
+                    <span className="drop-shadow">{getProvinceName(heritageData)}</span>
+              
                   </div>
                   
                   {/* Tags */}
