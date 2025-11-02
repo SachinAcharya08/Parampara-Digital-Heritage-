@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
 
@@ -10,6 +10,7 @@ const EventDetails = () => {
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -37,6 +38,19 @@ const EventDetails = () => {
     <div className="bg-parampara-background min-h-screen">
       <Navbar />
       <main className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => {
+              // Prefer going back in history, fallback to events list
+              if (window.history.length > 1) navigate(-1);
+              else navigate('/events');
+            }}
+            className="inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-primary-base hover:bg-primary-dark focus:outline-none"
+          >
+            ← Back
+          </button>
+        </div>
         {loading && <p>Loading...</p>}
         {!loading && error && (
           <p className="text-red-500">{error}</p>
@@ -69,18 +83,7 @@ const EventDetails = () => {
               <strong>Description:</strong>
               <p>{event.description || 'No description.'}</p>
             </div>
-            <div className="mb-2">
-              <strong>Tags:</strong> {event.tags || 'None'}
-            </div>
-            <div className="mb-2">
-              <strong>Category:</strong> {event.category || 'N/A'}
-            </div>
-            <div className="mb-2">
-              <strong>Created At:</strong> {event.created_at || 'N/A'}
-            </div>
-            <div className="mb-2">
-              <strong>Updated At:</strong> {event.updated_at || 'N/A'}
-            </div>
+            
           </div>
         )}
       </main>

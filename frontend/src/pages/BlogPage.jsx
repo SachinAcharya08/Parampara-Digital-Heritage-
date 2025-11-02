@@ -141,12 +141,13 @@ const BlogPage = () => {
 
   const loadCategories = async () => {
     try {
-      // Try to load blog categories first, fallback to heritage categories
-      let res = await authFetch('/blogs/categories/').catch(() => null);
+      // Try to load heritage categories first (some backends expose only heritage categories),
+      // fallback to blog categories if heritage endpoint is missing.
+      let res = await authFetch('/heritage/categories/').catch(() => null);
       
-      // If blog categories endpoint doesn't exist, try heritage categories
+      // If heritage categories endpoint doesn't exist, try blog categories
       if (!res || !res.ok) {
-        res = await authFetch('/heritage/categories/').catch(() => null);
+        res = await authFetch('/blogs/categories/').catch(() => null);
       }
       
       if (res && res.ok) {
